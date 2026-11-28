@@ -10,6 +10,7 @@ class CardioState(TypedDict):
     # AudioAgent output
     prediction: str
     probability: float
+    audio_error: str  # empty when Service 3 answered
 
     # KnowledgeRAG-Agent output
     medical_context: str

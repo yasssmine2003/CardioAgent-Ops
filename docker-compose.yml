@@ -1,7 +1,18 @@
-# Partial platform: RAG + LLM chain (vector-db, rag-ingest, llm-server, llm-pull,
-# agent-orchestrator). TODO: add audio-engine, api-gateway, mlflow-server.
+# Partial platform: audio + RAG + LLM chain (audio-engine, vector-db, rag-ingest, llm-server,
+# llm-pull, agent-orchestrator). TODO: add api-gateway, mlflow-server.
 
 services:
+  # Service 3 - audio classifier (audio_engine/, built from Yassmin's Dockerfile;
+  # it ships its own HEALTHCHECK on /health)
+  audio-engine:
+    build: ./audio_engine
+    container_name: audio-engine
+    ports:
+      - "8000:8000"       # testing from the PC; remove in the final integration
+    restart: unless-stopped
+    networks:
+      - docker-network
+
   # Service 2 - vector database
   vector-db:
     image: qdrant/qdrant:latest
@@ -81,7 +92,10 @@ services:
       QDRANT_URL: http://vector-db:6333
       OLLAMA_URL: http://llm-server:11434
       LLM_MODEL: qwen2.5:3b
+      AUDIO_ENGINE_URL: http://audio-engine:8000
     depends_on:
+      audio-engine:
+        condition: service_healthy
       rag-ingest:
         condition: service_completed_successfully
       llm-pull:

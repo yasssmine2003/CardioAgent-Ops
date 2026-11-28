@@ -36,17 +36,22 @@ def reasoning_llm_agent(state: CardioState) -> dict:
     if not state.get("sources"):
         return {"final_response": NO_CONTEXT_ANSWER}
 
+    user_message = USER_TEMPLATE.format(
+        prediction=state["prediction"],
+        probability=state["probability"],
+        question=state["user_question"],
+        context=state["medical_context"],
+    )
+    if state["prediction"] not in ("normal", "pathological"):
+        # Service 3 gave no verdict: say so, instead of showing a fake "0.00" probability.
+        first_line = user_message.split("\n", 1)[0]
+        user_message = user_message.replace(
+            first_line, "AUDIO RESULT: not available (no recording could be analysed)", 1
+        )
+
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {
-            "role": "user",
-            "content": USER_TEMPLATE.format(
-                prediction=state["prediction"],
-                probability=state["probability"],
-                question=state["user_question"],
-                context=state["medical_context"],
-            ),
-        },
+        {"role": "user", "content": user_message},
     ]
 
     try:

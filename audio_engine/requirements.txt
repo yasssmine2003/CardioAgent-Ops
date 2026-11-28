@@ -1,0 +1,16 @@
+numpy
+pandas
+scipy
+librosa
+soundfile
+matplotlib
+jupyter
+scikit-learn
+pytest
+mlflow>=2.17,<3
+torch
+torchvision
+onnx
+onnxruntime
+skl2onnx
+pydantic>=2
