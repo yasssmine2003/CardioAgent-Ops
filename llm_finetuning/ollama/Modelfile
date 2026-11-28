@@ -1,0 +1,23 @@
+# Modelfile — llm-server (Service 1) : Qwen-2.5-7B-Instruct fine-tuné QLoRA, GGUF Q4_K_M
+# Création du modèle dans Ollama :  ollama create cardio-llm -f Modelfile
+
+# 1. Le fichier du modèle (même dossier que ce Modelfile)
+FROM ./qwen2.5-7b-cardio-Q4_K_M.gguf
+
+# 2. Format de conversation de Qwen (ChatML) : le même que pendant l'entraînement
+TEMPLATE """{{- range .Messages }}<|im_start|>{{ .Role }}
+{{ .Content }}<|im_end|>
+{{ end }}<|im_start|>assistant
+"""
+
+# 3. Consigne : EXACTEMENT celle de l'entraînement (scripts/build_dataset.py, SYSTEM_PROMPT)
+SYSTEM """Tu es l'assistant médical de la plateforme CardioAgent, spécialisé en cardiologie et en auscultation cardiaque. Tu réponds de façon exacte et prudente, sans inventer d'information. Quand on te donne un résultat du moteur audio, tu réponds uniquement avec le JSON demandé. Sinon, tu réponds dans la langue de la question. Tu ne poses pas de diagnostic définitif et tu ne prescris pas de traitement."""
+
+# 4. Réglages
+PARAMETER temperature 0
+PARAMETER num_ctx 2048
+PARAMETER num_predict 512
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+PARAMETER repeat_penalty 1.1  
+PARAMETER repeat_last_n 256 
