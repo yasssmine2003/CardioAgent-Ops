@@ -1,19 +1,44 @@
-name: MLOps CI/CD                 # le nom affiché dans l'onglet Actions
+name: MLOps CI/CD
 
-on:                               # QUAND le robot se déclenche
+on:
   push:
-    branches: [main]              # à chaque push sur la branche main
-  workflow_dispatch:              # + un bouton pour le lancer à la main depuis GitHub
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
-  decouverte:                     # nom du job (choisi par nous)
-    runs-on: ubuntu-latest        # l'ordinateur prêté : Linux, neuf
+  # ---------- Service 3 : audio-engine ----------
+  tests-audio:
+    name: Tests Service 3 (audio-engine)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: audio_engine        # toutes les commandes sont lancées dans ce dossier
+
     steps:
       - name: Récupérer le code du dépôt
-        uses: actions/checkout@v4          # action toute faite : copie ton dépôt sur le runner
+        uses: actions/checkout@v4
 
-      - name: Afficher le contenu du dépôt
-        run: ls -la                        # une commande Linux classique
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip                           # garde les téléchargements pour les runs suivants
 
-      - name: Afficher la version de Python disponible
-        run: python3 --version
+      - name: Installer les bibliothèques
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy pandas scipy scikit-learn matplotlib librosa soundfile \
+                      "mlflow>=2.17,<3" onnx onnxruntime skl2onnx \
+                      fastapi httpx python-multipart pydantic \
+                      pytest pytest-cov
+
+      - name: Lancer les tests + couverture
+        run: python -m pytest -q --cov=src --cov-report=term --cov-report=xml
+
+      - name: Garder le rapport de couverture
+        if: always()                           # même si les tests échouent
+        uses: actions/upload-artifact@v4
+        with:
+          name: couverture-audio-engine
+          path: audio_engine/coverage.xml
