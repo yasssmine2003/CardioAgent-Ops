@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+
+# regenerable RAG artefacts
+rag_engine/qdrant_storage/
+rag_engine/data/processed/
+
+# fine-tuning outputs / secrets
+llm_finetuning/mlruns/
+llm_finetuning/outputs/
+*.gguf
+.env
+node_modules/

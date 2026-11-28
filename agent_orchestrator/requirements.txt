@@ -1,0 +1,10 @@
+langgraph
+langchain-core
+pydantic
+httpx
+fastapi
+uvicorn
+qdrant-client
+sentence-transformers
+pytest
+pytest-asyncio

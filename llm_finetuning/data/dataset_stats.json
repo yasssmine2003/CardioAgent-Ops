@@ -1,0 +1,19 @@
+{
+  "train": 290,
+  "val": 33,
+  "train_kinds": {
+    "specific": 207,
+    "vague": 31,
+    "not_covered": 52
+  },
+  "val_kinds": {
+    "specific": 26,
+    "vague": 1,
+    "not_covered": 6
+  },
+  "rejected": {
+    "no_retrieval": 9,
+    "weak_answer": 254,
+    "guardrail": 0
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "metrics": {
+    "n_questions": 19,
+    "hit@1": 0.737,
+    "hit@3": 1.0,
+    "hit@4": 1.0,
+    "mrr": 0.851,
+    "mean_top1_score_in_scope": 0.809,
+    "mean_top1_score_out_of_scope": 0.586,
+    "config": {
+      "embedding_model": "BAAI/bge-small-en-v1.5",
+      "chunk_size": 150,
+      "chunk_overlap": 30,
+      "top_k": 4,
+      "n_chunks": 1036
+    }
+  },
+  "in_scope": [
+    {
+      "id": "vhd-01",
+      "topic": "Aortic stenosis",
+      "question": "In which patients with severe aortic stenosis is valve intervention recommended?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.8219,
+      "retrieved": [
+        "ehaf194.pdf p.36 (0.8219)",
+        "ehaf194.pdf p.75 (0.8036)",
+        "ehaf194.pdf p.73 (0.803)",
+        "ehaf194.pdf p.8 (0.8021)"
+      ]
+    },
+    {
+      "id": "vhd-02",
+      "topic": "Aortic stenosis",
+      "question": "How is severe aortic stenosis defined by echocardiography (gradient, velocity, valve area)?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.7906,
+      "retrieved": [
+        "ehaf194.pdf p.29 (0.7906)",
+        "ehaf194.pdf p.28 (0.7747)",
+        "ehaf194.pdf p.21 (0.7613)",
+        "ehaf194.pdf p.31 (0.7579)"
+      ]
+    },
+    {
+      "id": "vhd-03",
+      "topic": "Aortic stenosis",
+      "question": "When should transcatheter aortic valve implantation be chosen over surgical replacement?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.8,
+      "retrieved": [
+        "ehaf194.pdf p.34 (0.8)",
+        "ehaf194.pdf p.27 (0.7944)",
+        "ehad193 (1).pdf p.54 (0.7923)",
+        "ehaf194.pdf p.26 (0.7897)"
+      ]
+    },
+    {
+      "id": "vhd-04",
+      "topic": "Mitral regurgitation",
+      "question": "How is severe secondary mitral regurgitation quantified on echocardiography?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.7849,
+      "retrieved": [
+        "ehaf194.pdf p.41 (0.7849)",
+        "ehaf194.pdf p.44 (0.7721)",
+        "ehaf194.pdf p.70 (0.7687)",
+        "ehaf194.pdf p.42 (0.7645)"
+      ]
+    },
+    {
+      "id": "vhd-05",
+      "topic": "Mitral regurgitation",
+      "question": "What is the role of transcatheter edge-to-edge repair in mitral regurgitation?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.8171,
+      "retrieved": [
+        "ehaf194.pdf p.8 (0.8171)",
+        "ehaf194.pdf p.41 (0.7832)",
+        "ehaf194.pdf p.43 (0.7606)",
+        "ehaf194.pdf p.71 (0.7598)"
+      ]
+    },
+    {
+      "id": "vhd-06",
+      "topic": "Prosthetic valves",
+      "question": "What anticoagulation is recommended for patients with a mechanical heart valve?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.7579,
+      "retrieved": [
+        "ehaf194.pdf p.58 (0.7579)",
+        "ehaf194.pdf p.13 (0.7559)",
+        "ehaf194.pdf p.10 (0.7519)",
+        "ehaf194.pdf p.71 (0.747)"
+      ]
+    },
+    {
+      "id": "vhd-07",
+      "topic": "Pregnancy",
+      "question": "How should valvular heart disease be managed during pregnancy?",
+      "expected_source": "ehaf194",
+      "rank": 1,
+      "top1_score": 0.8024,
+      "retrieved": [
+        "ehaf194.pdf p.69 (0.8024)",
+        "ehaf194.pdf p.68 (0.7953)",
+        "ehaf194.pdf p.69 (0.7817)",
+        "ehaf194.pdf p.69 (0.7797)"
+      ]
+    },
+    {
+      "id": "ie-01",
+      "topic": "Infective endocarditis",
+      "question": "Is antibiotic prophylaxis recommended to prevent infective endocarditis?",
+      "expected_source": "ehad193",
+      "rank": 1,
+      "top1_score": 0.8641,
+      "retrieved": [
+        "ehad193 (1).pdf p.16 (0.8641)",
+        "ehad193 (1).pdf p.67 (0.843)",
+        "ehad193 (1).pdf p.10 (0.8429)",
+        "ehad193 (1).pdf p.67 (0.8383)"
+      ]
+    },
+    {
+      "id": "ie-02",
+      "topic": "Infective endocarditis",
+      "question": "What are the 2023 ESC diagnostic criteria for infective endocarditis?",
+      "expected_source": "ehad193",
+      "rank": 2,
+      "top1_score": 0.8533,
+      "retrieved": [
+        "ehad193 (1).pdf p.28 (0.8533)",
+        "ehad193 (1).pdf p.24 (0.8204)",
+        "ehad193 (1).pdf p.26 (0.8068)",
+        "ehad193 (1).pdf p.24 (0.8047)"
+      ]
+    },
+    {
+      "id": "ie-03",
+      "topic": "Infective endocarditis",
+      "question": "When is surgery indicated in patients with infective endocarditis?",
+      "expected_source": "ehad193",
+      "rank": 1,
+      "top1_score": 0.8678,
+      "retrieved": [
+        "ehad193 (1).pdf p.40 (0.8678)",
+        "ehad193 (1).pdf p.42 (0.8412)",
+        "ehad193 (1).pdf p.65 (0.8294)",
+        "ehad193 (1).pdf p.66 (0.8288)"
+      ]
+    },
+    {
+      "id": "ie-04",
+      "topic": "Infective endocarditis",
+      "question": "How is prosthetic valve endocarditis managed?",
+      "expected_source": "ehad193",
+      "rank": 2,
+      "top1_score": 0.7868,
+      "retrieved": [
+        "ehad193 (1).pdf p.65 (0.7868)",
+        "ehad193 (1).pdf p.53 (0.7738)",
+        "ehaf194.pdf p.63 (0.769)",
+        "ehad193 (1).pdf p.13 (0.7578)"
+      ]
+    },
+    {
+      "id": "ie-05",
+      "topic": "Murmur",
+      "question": "Which patients with a new or changing murmur should be investigated for infective endocarditis?",
+      "expected_source": "ehad193",
+      "rank": 1,
+      "top1_score": 0.7526,
+      "retrieved": [
+        "ehad193 (1).pdf p.22 (0.7526)",
+        "ehad193 (1).pdf p.11 (0.7411)",
+        "ehad193 (1).pdf p.65 (0.74)",
+        "ehad193 (1).pdf p.68 (0.7387)"
+      ]
+    },
+    {
+      "id": "hf-01",
+      "topic": "Heart failure (patient)",
+      "question": "Which medicines are used to treat heart failure?",
+      "expected_source": "11176",
+      "rank": 3,
+      "top1_score": 0.8122,
+      "retrieved": [
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.9 (0.8122)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.9 (0.7499)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.8 (0.747)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.9 (0.7341)"
+      ]
+    },
+    {
+      "id": "hf-02",
+      "topic": "Heart failure (patient)",
+      "question": "When may an implantable defibrillator or resynchronisation therapy be offered to a heart failure patient?",
+      "expected_source": "11176",
+      "rank": 1,
+      "top1_score": 0.7783,
+      "retrieved": [
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.9 (0.7783)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.9 (0.7294)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.9 (0.7242)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.10 (0.7147)"
+      ]
+    },
+    {
+      "id": "hf-03",
+      "topic": "Heart failure (patient)",
+      "question": "What are the typical symptoms of heart failure?",
+      "expected_source": "11176",
+      "rank": 2,
+      "top1_score": 0.8236,
+      "retrieved": [
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.6 (0.8236)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.3 (0.8069)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.5 (0.8001)",
+        "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.4 (0.7968)"
+      ]
+    },
+    {
+      "id": "ckd-01",
+      "topic": "Chronic kidney disease",
+      "question": "How is chronic kidney disease diagnosed and staged?",
+      "expected_source": "11175",
+      "rank": 3,
+      "top1_score": 0.7696,
+      "retrieved": [
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.3 (0.7696)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.3 (0.75)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.4 (0.7142)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.2 (0.7087)"
+      ]
+    },
+    {
+      "id": "ckd-02",
+      "topic": "Chronic kidney disease",
+      "question": "Why is blood pressure control important for people with chronic kidney disease?",
+      "expected_source": "11175",
+      "rank": 1,
+      "top1_score": 0.7838,
+      "retrieved": [
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.6 (0.7838)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.9 (0.7683)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.8 (0.7681)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.3 (0.7643)"
+      ]
+    },
+    {
+      "id": "ckd-03",
+      "topic": "Chronic kidney disease",
+      "question": "Which treatment is used to prevent stroke in people with chronic kidney disease and atrial fibrillation?",
+      "expected_source": "11175",
+      "rank": 1,
+      "top1_score": 0.7985,
+      "retrieved": [
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.12 (0.7985)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.12 (0.7895)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.11 (0.7648)",
+        "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.9 (0.7489)"
+      ]
+    },
+    {
+      "id": "res-01",
+      "topic": "Research article",
+      "question": "What was the effect of homoarginine supplementation in rats with heart failure with preserved ejection fraction?",
+      "expected_source": "eschf",
+      "rank": 1,
+      "top1_score": 0.904,
+      "retrieved": [
+        "eschf_9_6_4348.pdf p.1 (0.904)",
+        "eschf_9_6_4348.pdf p.2 (0.7644)",
+        "eschf_9_6_4348.pdf p.1 (0.7598)",
+        "eschf_9_6_4348.pdf p.3 (0.7512)"
+      ]
+    }
+  ],
+  "out_of_scope": [
+    {
+      "id": "oos-01",
+      "question": "What is the capital of France?",
+      "top1_score": 0.5052,
+      "top1": "Auscultation-cardiaque-normale-4-4.pdf p.5"
+    },
+    {
+      "id": "oos-02",
+      "question": "How do I bake a chocolate cake?",
+      "top1_score": 0.4556,
+      "top1": "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.7"
+    },
+    {
+      "id": "oos-03",
+      "question": "What is the recommended dose of ibuprofen for a child with a fever?",
+      "top1_score": 0.6982,
+      "top1": "ehad193 (1).pdf p.34"
+    },
+    {
+      "id": "oos-04",
+      "question": "How is type 2 diabetes treated with metformin?",
+      "top1_score": 0.6863,
+      "top1": "11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.6"
+    }
+  ]
+}

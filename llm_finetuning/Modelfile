@@ -1,0 +1,15 @@
+# Ollama model definition for the fine-tuned cardiology model (Qwen-2.5 chat format).
+# Put the GGUF produced by train_qlora.py next to this file, name it as below, then:
+#     ollama create cardio-qwen -f Modelfile
+FROM ./cardio-qwen2.5-7b-q4_k_m.gguf
+
+TEMPLATE """{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+"""
+
+PARAMETER stop "<|im_end|>"
+PARAMETER temperature 0
+PARAMETER num_ctx 4096

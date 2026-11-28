@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Gateway - Sélection Audio</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 400px; }
+        input[type="file"] { margin-bottom: 15px; }
+        .output { font-weight: bold; color: #2c3e50; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>API Gateway (FastAPI)</h2>
+        <label for="audioFile">Sélectionnez un fichier .wav :</label><br><br>
+        <input type="file" id="audioFile" accept=".wav">
+        <div class="output" id="fileNameDisplay"></div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('audioFile');
+        const display = document.getElementById('fileNameDisplay');
+
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                if (file.name.endsWith('.wav')) {
+                    display.textContent = `Fichier sélectionné : ${file.name}`;
+                    display.style.color = '#27ae60';
+                } else {
+                    display.textContent = "Erreur : Veuillez sélectionner un fichier au format .wav.";
+                    display.style.color = '#e74c3c';
+                    fileInput.value = '';
+                }
+            } else {
+                display.textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>
