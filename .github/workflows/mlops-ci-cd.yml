@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ---------- Service 3 : audio-engine ----------
+  # ---------- Service 3 : tests ----------
   tests-audio:
     name: Tests Service 3 (audio-engine)
     runs-on: ubuntu-latest
@@ -33,7 +33,7 @@ jobs:
                       pytest pytest-cov
 
       - name: Lancer les tests + contrôle de couverture (seuil 70 %)
-        run: python -m pytest -q --cov=src --cov-report=term --cov-report=xml --cov-fail-under=70
+        run: python -m pytest -q -rs --cov=src --cov-report=term --cov-report=xml --cov-fail-under=70
 
       - name: Garder le rapport de couverture
         if: always()
@@ -42,7 +42,7 @@ jobs:
           name: couverture-audio-engine
           path: audio_engine/coverage.xml
 
-  # ---------- Service 1 : llm-server (fine-tuning) ----------
+  # ---------- Service 1 : tests ----------
   tests-llm:
     name: Tests Service 1 (llm-server)
     runs-on: ubuntu-latest
@@ -73,3 +73,42 @@ jobs:
         with:
           name: couverture-llm-server
           path: llm_finetuning/coverage.xml
+
+  # ---------- Service 3 : construction + démarrage du conteneur ----------
+  build-audio-engine:
+    name: Conteneur audio-engine (build + /health)
+    runs-on: ubuntu-latest
+    needs: tests-audio                         # seulement si les tests du Service 3 sont verts
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t audio-engine:ci ./audio_engine
+
+      - name: Démarrer le conteneur
+        run: docker run -d --name audio-engine -p 8000:8000 audio-engine:ci
+
+      - name: Vérifier que l'API répond (/health)
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo ""; echo "API prête après $((i * 2)) s"; exit 0
+            fi
+            sleep 2
+          done
+          echo "L'API ne répond pas après 60 s"; docker logs audio-engine; exit 1
+
+      - name: Afficher la taille de l'image
+        run: docker images audio-engine:ci
+
+  # ---------- Service 5 : construction de l'image de la gateway ----------
+  build-api-gateway:
+    name: Conteneur api-gateway (build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t api-gateway:ci ./api-gateway
