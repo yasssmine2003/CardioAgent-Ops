@@ -1,0 +1,19 @@
+name: MLOps CI/CD                 # le nom affiché dans l'onglet Actions
+
+on:                               # QUAND le robot se déclenche
+  push:
+    branches: [main]              # à chaque push sur la branche main
+  workflow_dispatch:              # + un bouton pour le lancer à la main depuis GitHub
+
+jobs:
+  decouverte:                     # nom du job (choisi par nous)
+    runs-on: ubuntu-latest        # l'ordinateur prêté : Linux, neuf
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4          # action toute faite : copie ton dépôt sur le runner
+
+      - name: Afficher le contenu du dépôt
+        run: ls -la                        # une commande Linux classique
+
+      - name: Afficher la version de Python disponible
+        run: python3 --version
