@@ -12,3 +12,7 @@ llm_finetuning/outputs/
 *.gguf
 .env
 node_modules/
+
+.coverage
+coverage.xml
+.pytest_cache/
