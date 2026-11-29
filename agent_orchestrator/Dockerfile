@@ -28,7 +28,7 @@ RUN adduser --disabled-password --gecos "" appuser
 COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /opt/hf /opt/hf
 COPY rag_engine/config.py rag_engine/config.py
-COPY agent_orchestrator/main.py agent_orchestrator/rag_client.py ./
+COPY agent_orchestrator/main.py agent_orchestrator/app.py agent_orchestrator/rag_client.py ./
 COPY agent_orchestrator/agents ./agents
 COPY agent_orchestrator/graph ./graph
 RUN chown -R appuser:appuser /app
@@ -39,7 +39,8 @@ ENV PATH="/opt/venv/bin:$PATH" \
     HF_HUB_OFFLINE=1 \
     PYTHONUNBUFFERED=1
 
-# Placeholder: runs the 3-agent graph once. Replace with
-#   uvicorn <app>:app --host 0.0.0.0 --port 8001
-# when the orchestrator gets its SSE endpoint.
-CMD ["python", "main.py"]
+EXPOSE 8001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"
+
+# HTTP API (SSE) called by the api-gateway. One-off CLI run: python main.py rec.wav "question"
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8001"]

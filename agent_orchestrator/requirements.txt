@@ -8,3 +8,5 @@ qdrant-client
 sentence-transformers
 pytest
 pytest-asyncio
+python-multipart
+pytest-cov

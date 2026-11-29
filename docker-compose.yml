@@ -51,7 +51,7 @@ services:
     image: ollama/ollama:latest
     container_name: llm-server
     ports:
-      - "11434:11434"
+      - "11435:11434"     # host 11435: 11434 is usually taken by a native Ollama install
     volumes:
       - ollama_data:/root/.ollama
     deploy:
@@ -95,6 +95,8 @@ services:
       OLLAMA_URL: http://llm-server:11434
       LLM_MODEL: qwen2.5:3b
       AUDIO_ENGINE_URL: http://audio-engine:8000
+    ports:
+      - "8001:8001"       # the api-gateway reaches it as http://agent-orchestrator:8001
     depends_on:
       audio-engine:
         condition: service_healthy
