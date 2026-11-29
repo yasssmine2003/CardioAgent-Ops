@@ -44,18 +44,48 @@ def test_reingest_removes_chunks_that_no_longer_exist(fake_index):
     assert fake_index.count(COLLECTION_NAME).count == 1
 
 
-def test_skip_if_indexed(fake_index, monkeypatch, capsys):
+def run_with_skip_flag(monkeypatch):
+    monkeypatch.setattr(ingest.sys, "argv", ["ingest.py", "--skip-if-indexed"])
+    ingest.main()
+
+
+def test_skip_if_indexed_skips_when_index_is_up_to_date(fake_index, monkeypatch, capsys):
     write_chunks(CHUNKS)
     ingest.main()
-    monkeypatch.setattr(ingest.sys, "argv", ["ingest.py", "--skip-if-indexed"])
-    write_chunks(CHUNKS[:1])                      # would shrink the index if it re-ran
-    ingest.main()
-    assert "skipping" in capsys.readouterr().out
+    capsys.readouterr()
+    run_with_skip_flag(monkeypatch)
+    assert "up to date" in capsys.readouterr().out
     assert fake_index.count(COLLECTION_NAME).count == len(CHUNKS)
 
 
-def test_already_indexed_false_on_empty_store(fake_index):
-    assert ingest.already_indexed() is False
+def test_skip_if_indexed_reindexes_when_a_pdf_was_added(fake_index, monkeypatch, capsys):
+    """The 'stale Docker volume' case: the index holds fewer documents than chunks.json."""
+    write_chunks(CHUNKS[:2])
+    ingest.main()
+    write_chunks(CHUNKS)                          # a new PDF appeared
+    capsys.readouterr()
+    run_with_skip_flag(monkeypatch)
+    assert "up to date" not in capsys.readouterr().out
+    assert fake_index.count(COLLECTION_NAME).count == len(CHUNKS)
+
+
+def test_skip_if_indexed_reindexes_when_text_changed(fake_index, monkeypatch):
+    write_chunks(CHUNKS)
+    ingest.main()
+    new_text = "Completely different guideline wording"
+    write_chunks([dict(CHUNKS[0], text=new_text)] + CHUNKS[1:])
+    run_with_skip_flag(monkeypatch)
+    texts = {p.payload["text"] for p in fake_index.scroll(COLLECTION_NAME, limit=10)[0]}
+    assert new_text in texts
+    assert CHUNKS[0]["text"] not in texts
+
+
+def test_point_id_changes_with_text():
+    assert ingest.point_id(CHUNKS[0]) != ingest.point_id(dict(CHUNKS[0], text="other"))
+
+
+def test_index_is_current_false_on_empty_store(fake_index):
+    assert ingest.index_is_current(fake_index, CHUNKS) is False
 
 
 def test_missing_chunks_file_is_handled(fake_index, capsys):

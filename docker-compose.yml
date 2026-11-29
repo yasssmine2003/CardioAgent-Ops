@@ -86,7 +86,9 @@ services:
 
   # Service 4 - LangGraph agents
   agent-orchestrator:
-    build: ./agent_orchestrator
+    build:
+      context: .                  # repo root: the image also copies rag_engine/config.py
+      dockerfile: agent_orchestrator/Dockerfile
     container_name: agent-orchestrator
     environment:
       QDRANT_URL: http://vector-db:6333

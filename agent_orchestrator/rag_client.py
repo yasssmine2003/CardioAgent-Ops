@@ -1,25 +1,38 @@
 """Read-only client for the guideline index built by rag_engine/ingest.py.
 
-The orchestrator runs in its own container, so it does not import rag_engine.
-The three constants below MUST match rag_engine/config.py, otherwise query
-vectors and stored vectors live in different embedding spaces.
+Single source of truth: the collection name, embedding model, query prefix and local
+index path are read from rag_engine/config.py, the same file the indexer uses, so the
+two sides cannot drift apart.  Docker: the orchestrator image copies that one file to
+/app/rag_engine/config.py.  Local dev: it is read from the sibling rag_engine/ folder.
 """
 import atexit
-import os
+import importlib.util
 from functools import lru_cache
 from pathlib import Path
 
 from qdrant_client import QdrantClient
 
-COLLECTION_NAME = "esc_guidelines"
-EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
-QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+_HERE = Path(__file__).resolve().parent
 
-# Docker: QDRANT_URL=http://vector-db:6333.  Local dev: read rag_engine's folder.
-QDRANT_URL = os.getenv("QDRANT_URL")
-LOCAL_QDRANT_PATH = (
-    Path(__file__).resolve().parent.parent / "rag_engine" / "qdrant_storage"
-)
+
+def _load_rag_config():
+    # Loaded by path under its own name: "import config" would clash with other modules.
+    for folder in (_HERE / "rag_engine", _HERE.parent / "rag_engine"):
+        path = folder / "config.py"
+        if path.is_file():
+            spec = importlib.util.spec_from_file_location("rag_config", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+    raise FileNotFoundError("rag_engine/config.py not found next to the orchestrator")
+
+
+_cfg = _load_rag_config()
+COLLECTION_NAME = _cfg.COLLECTION_NAME
+EMBEDDING_MODEL = _cfg.EMBEDDING_MODEL
+QUERY_PREFIX = _cfg.QUERY_PREFIX
+QDRANT_URL = _cfg.QDRANT_URL            # Docker: http://vector-db:6333 ; local dev: None
+LOCAL_QDRANT_PATH = _cfg.QDRANT_PATH    # local dev: rag_engine/qdrant_storage
 
 
 @lru_cache(maxsize=1)

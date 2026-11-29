@@ -1,4 +1,9 @@
-"""Embed chunks.json and index them in Qdrant (re-creates the collection)."""
+"""Embed chunks.json and index them in Qdrant (re-creates the collection).
+
+With --skip-if-indexed the run is skipped only when the index already matches
+chunks.json exactly; if PDFs, chunking or text changed, it re-indexes by itself.
+"""
+import hashlib
 import json
 import sys
 import uuid
@@ -12,26 +17,31 @@ BATCH_SIZE = 64
 
 
 def point_id(chunk: dict) -> str:
-    """Deterministic id -> re-running ingest never duplicates a chunk."""
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, chunk["chunk_id"]))
+    """Deterministic id from the chunk's name AND text.
+
+    Same chunk -> same id (re-running never duplicates). Edited text -> new id, so an
+    index built from older PDFs or older chunking rules is detected as out of date.
+    """
+    digest = hashlib.sha1(chunk["text"].encode("utf-8")).hexdigest()
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{chunk['chunk_id']}|{digest}"))
 
 
-def already_indexed() -> bool:
-    client = get_client()
-    try:
-        return (
-            client.collection_exists(COLLECTION_NAME)
-            and client.count(COLLECTION_NAME).count > 0
+def index_is_current(client, chunks: list[dict]) -> bool:
+    """True when the collection holds exactly the points chunks.json would produce."""
+    if not client.collection_exists(COLLECTION_NAME):
+        return False
+    indexed, offset = set(), None
+    while True:
+        points, offset = client.scroll(
+            COLLECTION_NAME, limit=1000, offset=offset, with_payload=False
         )
-    finally:
-        client.close()
+        indexed |= {str(p.id) for p in points}
+        if offset is None:
+            break
+    return indexed == {point_id(c) for c in chunks}
 
 
 def main():
-    if "--skip-if-indexed" in sys.argv and already_indexed():
-        print(f"Collection '{COLLECTION_NAME}' already populated - skipping ingest.")
-        return
-
     if not CHUNKS_FILE.exists():
         print("Run extract_documents.py and chunk_documents.py first.")
         return
@@ -43,8 +53,15 @@ def main():
         print("chunks.json is empty - nothing to index.")
         return
 
-    embedder = get_embedder()
     client = get_client()
+
+    if "--skip-if-indexed" in sys.argv and index_is_current(client, chunks):
+        print(f"Collection '{COLLECTION_NAME}' is up to date "
+              f"({len(chunks)} chunks) - skipping ingest.")
+        client.close()
+        return
+
+    embedder = get_embedder()
 
     if client.collection_exists(COLLECTION_NAME):
         client.delete_collection(COLLECTION_NAME)

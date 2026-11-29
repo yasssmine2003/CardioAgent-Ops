@@ -1,0 +1,7 @@
+# Build context = repo root: send only what the image needs.
+*
+!agent_orchestrator
+!rag_engine/config.py
+**/.venv
+**/__pycache__
+agent_orchestrator/tests

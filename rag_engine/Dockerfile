@@ -14,9 +14,11 @@ RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/wh
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Bake the model into the image so the container works offline
-RUN python -c "from sentence_transformers import SentenceTransformer; \
-SentenceTransformer('BAAI/bge-small-en-v1.5')"
+# Bake the model into the image so the container works offline.
+# The model name comes from config.py (single source of truth).
+COPY config.py .
+RUN python -c "import config; from sentence_transformers import SentenceTransformer; \
+SentenceTransformer(config.EMBEDDING_MODEL)"
 
 # ---- Stage 2: minimal runtime image -----------------------------------------
 FROM python:3.11-slim
