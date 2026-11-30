@@ -18,7 +18,7 @@ WORKDIR /app
 RUN adduser --disabled-password --gecos "" appuser
 
 COPY --from=builder /opt/venv /opt/venv
-COPY main.py .
+COPY *.py ./
 COPY static ./static
 
 # Donner les droits à l'utilisateur non-root
