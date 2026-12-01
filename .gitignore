@@ -27,3 +27,5 @@ Thumbs.dbs
 *.gguf
 
 llm_finetuning/mlruns/
+.coverage
+coverage.xml

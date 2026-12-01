@@ -112,3 +112,19 @@ jobs:
 
       - name: Construire l'image
         run: docker build -t api-gateway:ci ./api-gateway
+  tests-gateway:
+    name: Tests Service 5 (api-gateway)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt -r requirements-dev.txt pytest-cov
+      - name: Lancer les tests + couverture
+        run: pytest -q -rs --cov=. --cov-report=term-missing --cov-fail-under=80
