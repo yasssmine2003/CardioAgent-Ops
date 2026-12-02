@@ -1,1 +1,280 @@
 [![MLOps CI/CD](https://github.com/yasssmine2003/CardioAgent-Ops/actions/workflows/mlops-ci-cd.yml/badge.svg)](https://github.com/yasssmine2003/CardioAgent-Ops/actions/workflows/mlops-ci-cd.yml)
+[![CI Services 2 and 4](https://github.com/yasssmine2003/CardioAgent-Ops/actions/workflows/rag-engine-ci.yml/badge.svg)](https://github.com/yasssmine2003/CardioAgent-Ops/actions/workflows/rag-engine-ci.yml)
+
+# CardioAgent-Ops
+
+**Plateforme multi-agents d'aide à l'interprétation des sons cardiaques (PCG).**
+Un enregistrement `.wav` est analysé par un modèle audio, mis en contexte avec les recommandations
+de l'ESC (European Society of Cardiology) grâce à un RAG, puis expliqué par un LLM, avec des
+garde-fous à l'entrée et à la sortie. Toute la plateforme tourne en **6 services Docker**.
+
+> ⚠️ Projet pédagogique : les résultats ne constituent pas un diagnostic médical.
+
+Mini-projet *Nouvelles Architectures* — ENSIT, 3ᵉ année Génie Informatique, 2026-2027
+Encadrant : Dr. Mehrez Boulares · Réalisé en binôme par **Yasmine Bouchami** et **Sirine**
+
+---
+
+## Sommaire
+1. [Architecture](#architecture)
+2. [Les 6 services](#les-6-services)
+3. [Lancer la plateforme](#lancer-la-plateforme)
+4. [Utilisation](#utilisation)
+5. [Résultats principaux](#résultats-principaux)
+6. [Suivi des expériences (MLflow)](#suivi-des-expériences-mlflow)
+7. [Tests et CI/CD](#tests-et-cicd)
+8. [Structure du dépôt](#structure-du-dépôt)
+9. [Limites et pistes](#limites-et-pistes)
+10. [Répartition du travail](#répartition-du-travail)
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U([Navigateur / client]) -->|.wav + question| GW["api-gateway<br/>Service 5 · :8000"]
+    GW -->|flux SSE| AO["agent-orchestrator<br/>Service 4 · LangGraph"]
+    AO -->|1 · audio_agent| AE["audio-engine<br/>Service 3 · CNN ONNX"]
+    AO -->|2 · knowledge_rag_agent| VD[("vector-db<br/>Service 2 · Qdrant")]
+    AO -->|3 · reasoning_llm_agent| LS["llm-server<br/>Service 1 · Ollama"]
+    ING["rag-ingest<br/>(tâche unique)"] -->|PDF ESC → vecteurs| VD
+    ML["mlflow-server<br/>Service 6 · :5000"] -.->|suivi des expériences| AE
+    ML -.-> LS
+```
+
+**Chemin d'une analyse :**
+1. La **gateway** vérifie le fichier et la question (filtre anti-injection), garde une copie du `.wav`,
+   puis transmet au **Service 4**.
+2. L'**agent audio** envoie le `.wav` au **Service 3** : verdict *normal / pathologique* + probabilité.
+3. L'**agent RAG** cherche les 4 passages les plus proches dans les recommandations ESC (**Service 2**).
+4. L'**agent LLM** rédige l'explication en citant ces passages (**Service 1**) ; un garde-fou de sortie
+   vérifie chaque citation et chaque nombre avant de montrer la réponse.
+5. La gateway renvoie un JSON validé par Pydantic (ou la progression en direct pour la page web).
+
+## Les 6 services
+
+| # | Service | Rôle | Technologies | Port (PC) |
+|---|---|---|---|---|
+| 1 | **llm-server** | Sert les LLM : `cardio-llm` (Qwen2.5-7B fine-tuné QLoRA) et `qwen2.5:3b` | Ollama, GGUF Q4_K_M | 11434 *(test)* |
+| 2 | **vector-db** (+ `rag-ingest`) | Base vectorielle des recommandations ESC (7 PDF, 1 036 passages) | Qdrant, `BAAI/bge-small-en-v1.5` | 6333 *(test)* |
+| 3 | **audio-engine** | Classification normal / pathologique d'un enregistrement | CNN 2D (ONNX), FastAPI | 8003 *(test)* |
+| 4 | **agent-orchestrator** | 3 agents enchaînés, garde-fous anti-hallucination | LangGraph, FastAPI (SSE) | 8001 *(test)* |
+| 5 | **api-gateway** | Point d'entrée unique, filtre des questions, page web | FastAPI, httpx, Pydantic | **8000** |
+| 6 | **mlflow-server** | Suivi centralisé des expériences des Services 1 et 3 | MLflow 2.22 (SQLite) | **5000** |
+
+Seuls les ports **8000** (plateforme) et **5000** (MLflow) sont destinés aux utilisateurs ;
+les autres servent aux tests depuis le PC.
+
+---
+
+## Lancer la plateforme
+
+### Prérequis
+- **Docker Desktop** (Windows : WSL 2 avec **au moins 10 Go de RAM**, fichier `%UserProfile%\.wslconfig` :
+  `[wsl2]` puis `memory=10GB`)
+- **≈ 15 Go d'espace disque** (images + modèles)
+- Le modèle fine-tuné **`qwen2.5-7b-cardio-Q4_K_M.gguf`** (4,68 Go, non versionné car trop lourd),
+  à placer dans `llm_finetuning/ollama/`. Vérifier son empreinte :
+  ```powershell
+  Get-FileHash llm_finetuning\ollama\qwen2.5-7b-cardio-Q4_K_M.gguf -Algorithm SHA256
+  # attendu : 50340991cd33a600afc30a32cacab9f9b3a541ad7f4dd07e6072a0865eddac22
+  ```
+
+### Démarrage
+```powershell
+git clone https://github.com/yasssmine2003/CardioAgent-Ops.git
+cd CardioAgent-Ops
+
+docker compose up -d --build                            # 1er lancement : 20 à 40 min (téléchargements)
+docker exec llm-server ollama pull qwen2.5:3b           # LLM utilisé par l'agent (≈ 1,9 Go, une seule fois)
+docker compose ps                                       # tous « healthy », rag-ingest « Exited (0) »
+```
+
+| Service | Premier démarrage | Ensuite |
+|---|---|---|
+| llm-server | ≈ 10 min (création de `cardio-llm` à partir du GGUF) | quelques secondes |
+| rag-ingest | ≈ 5 min (indexation des PDF), puis s'arrête : **normal** | ignoré si déjà indexé |
+| agent-orchestrator | ≈ 1 min (chargement du modèle d'embedding) | ≈ 1 min |
+
+### Choisir le LLM de l'agent
+L'agent utilise `qwen2.5:3b` par défaut (voir [Limites](#limites-et-pistes)). Pour tester le modèle fine-tuné :
+```powershell
+$env:LLM_MODEL="cardio-llm"; docker compose up -d agent-orchestrator
+```
+
+### Arrêt
+```powershell
+docker compose down          # garde les volumes (modèles, index, runs MLflow)
+docker compose down -v       # efface aussi les volumes
+```
+
+---
+
+## Utilisation
+
+### Page web — http://localhost:8000
+Choisir un `.wav`, écrire une question (facultative), cliquer sur **Analyser** : la page affiche l'état
+des services, la progression des 3 agents, le verdict, l'explication et ses sources.
+
+### API
+| Route | Rôle |
+|---|---|
+| `POST /analyze_pcg` | `.wav` (+ `question`) → un JSON complet validé par Pydantic |
+| `POST /analyze_pcg/stream` | même analyse, progression des agents en direct (Server-Sent Events) |
+| `GET /health` | santé de la gateway |
+| `GET /health/platform` | état des 4 autres services (`UP` / `DEGRADED`) |
+| `GET /docs` | documentation interactive (Swagger) |
+
+```powershell
+curl.exe -F "file=@exemple.wav" -F "question=Is my heart recording normal?" http://localhost:8000/analyze_pcg
+```
+Réponse (extrait) :
+```json
+{
+  "analysis_id": "20261202-073209-4f62b1d9",
+  "prediction": "pathological",
+  "probability": 0.91,
+  "answer": "… [ehaf194.pdf p.19] … This AI result is not a medical diagnosis. Please consult a cardiologist.",
+  "sources": ["ehaf194.pdf p.19", "ehaf194.pdf p.8"],
+  "stages": [{"agent": "audio_agent", "status": "done"}, "…"],
+  "duration_s": 68.1
+}
+```
+
+### Codes d'erreur
+| Code | Cause |
+|---|---|
+| 415 | le fichier n'est pas un `.wav` |
+| 400 / 413 | fichier vide / plus de 20 Mo |
+| 422 | question trop longue ou **refusée par le filtre** (injection, demande de dose, propos injurieux, données personnelles, liens) |
+| 503 / 504 | agent-orchestrator injoignable / trop lent |
+| 502 | réponse du Service 4 non conforme au schéma |
+
+### Garde-fous (3 barrières)
+1. **Entrée (gateway)** — `api-gateway/question_guard.py` : règles FR/EN contre l'injection de prompt,
+   les demandes de prescription, les propos dangereux (renvoi vers le SAMU, 190), les insultes et les données personnelles.
+2. **Pertinence (RAG)** — une question hors sujet ne trouve aucun passage assez proche : le LLM n'est pas appelé.
+3. **Sortie (agent LLM)** — chaque citation doit exister parmi les passages retrouvés, chaque nombre doit
+   apparaître dans le contexte, l'avertissement médical est obligatoire ; sinon la réponse est refusée.
+
+---
+
+## Résultats principaux
+
+### Service 3 — audio-engine
+Données : 3 784 enregistrements (PhysioNet 2016, PASCAL A et B), 22,7 % pathologiques ; découpage
+train / val / test **groupé par patient** ; segments de 5 s à 2 000 Hz.
+
+| Modèle | Entrée | AUC test (segments) | Recall à 80 % de spécificité |
+|---|---|---|---|
+| **CNN Custom (retenu)** | Mel-spectrogramme 32 × 157 | **0,962** | **97,5 %** |
+| Transformer-CNN | Mel-spectrogramme | 0,952 | — |
+| SVM (RBF) | 28 caractéristiques (MFCC + ZCR) | 0,949 | 97,0 % |
+| ResNet18 (ImageNet) | Mel-spectrogramme | 0,904 | — |
+| Decision Tree | 28 caractéristiques | 0,895 | ≈ 83 % |
+
+**Modèle déployé** (ONNX, 0,095 Mo, 2 ms par segment sur CPU) — décision par enregistrement,
+seuil **0,6557** choisi sur la validation : **Recall 91,9 %, spécificité 79,6 %, AUC 0,946** sur le test.
+
+**Validation croisée** (5 modèles, k choisi par une étude k = 3, 5, 7, 10 enregistrée dans MLflow) :
+CNN **0,961 ± 0,005** d'AUC, classement des 5 modèles identique au benchmark.
+Sur-apprentissage contrôlé : écart d'AUC train − validation ≤ 0,03 pour les 5 modèles.
+
+### Service 1 — llm-server (fine-tuning)
+Qwen2.5-7B-Instruct, **QLoRA 4 bits** (Unsloth, TRL), 1 090 conversations (MedQuAD, MedMCQA,
+400 exemples d'interprétation des résultats du Service 3), 28 min sur GPU T4.
+
+| Indicateur (test) | Modèle de base | Fine-tuné |
+|---|---|---|
+| Réponse JSON complète et valide | 0 % | **100 %** |
+| Cas limites correctement signalés | 0 % | 85 % |
+| Fiabilité correctement estimée | 0 % | 70 % |
+| QCM médicaux (MedMCQA) | 56 % | **72 %** |
+| ROUGE-L (MedQuAD) | 0,17 | 0,23 |
+
+Export **GGUF Q4_K_M** (4,68 Go) servi par Ollama sur CPU : schéma respecté à 100 %, ≈ 3 à 5 tokens/s.
+
+### Service 2 — vector-db (RAG)
+7 documents ESC et de cardiologie, 1 036 passages (150 mots, chevauchement 30), recherche cosinus top-4.
+Sur 19 questions d'évaluation : **Hit@1 73,7 %, Hit@3 100 %, MRR 0,851** (`rag_engine/eval/report.md`).
+
+### Plateforme complète
+Analyse de bout en bout (audio + RAG + LLM `qwen2.5:3b` sur CPU) : **≈ 70 s** ; une question refusée
+par le filtre d'entrée est rejetée immédiatement, sans appeler les agents.
+
+---
+
+## Suivi des expériences (MLflow)
+
+http://localhost:5000 — expériences `cardioagent-audio-engine`, `cardioagent-audio-engine-cycles`,
+`cardioagent-llm` : paramètres, courbes d'apprentissage, matrices de confusion, benchmark, validation croisée.
+
+Les entraînements ont eu lieu sur Colab (suivi MLflow sur Google Drive). Pour réunir les anciens runs
+dans le serveur (une seule fois ; relancer n'ajoute que les nouveaux) :
+```powershell
+python mlflow_server\import_runs.py llm_finetuning\mlruns audio_engine\mlruns
+```
+Pour enregistrer directement de nouveaux runs dans le serveur : `$env:MLFLOW_TRACKING_URI="http://localhost:5000"`.
+
+---
+
+## Tests et CI/CD
+
+Deux workflows GitHub Actions se lancent à chaque `push` :
+
+| Workflow | Jobs | Seuil de couverture |
+|---|---|---|
+| **MLOps CI/CD** (`mlops-ci-cd.yml`) | Tests Service 3 · Tests Service 1 · Tests Service 5 · build + démarrage de l'image audio-engine (`/health`) · build de l'image api-gateway | 70 % · 65 % · 80 % |
+| **CI Services 2 and 4** (`rag-engine-ci.yml`) | Tests Service 2 · image rag-engine (modèle d'embedding hors ligne) · Tests Service 4 | 70 % · 80 % |
+
+Lancer les tests en local (depuis le dossier du service) :
+```powershell
+cd audio_engine;        python -m pytest -q    # Service 3
+cd llm_finetuning;      python -m pytest -q    # Service 1 (tests d'intégration ignorés sans Ollama)
+cd api-gateway;         python -m pytest -q    # Service 5 (faux Service 4, aucun service requis)
+cd rag_engine;          python -m pytest -q    # Service 2
+cd agent_orchestrator;  python -m pytest -q    # Service 4
+```
+
+---
+
+## Structure du dépôt
+
+```
+CardioAgent-Ops/
+├── audio_engine/          Service 3 : prétraitement, 5 modèles, benchmark, ONNX, API, validation croisée
+│   ├── src/               code (config, features, modèles, entraînement, évaluation, API)
+│   ├── scripts/           étapes en ligne de commande (prepare_data, train_*, benchmark, export_onnx…)
+│   ├── notebooks/         notebooks Colab (entraînement GPU, validation croisée)
+│   ├── models/            cardio_model.onnx + fiche du modèle (seuil, prétraitement, métriques)
+│   └── tests/
+├── llm_finetuning/        Service 1 : dataset, QLoRA, évaluation, export GGUF, Ollama
+│   ├── scripts/  src/  notebooks/  tests/
+│   └── ollama/Modelfile   modèle cardio-llm (le .gguf est à ajouter ici)
+├── rag_engine/            Service 2 : extraction et découpage des PDF, indexation Qdrant, évaluation
+├── agent_orchestrator/    Service 4 : graphe LangGraph, 3 agents, garde-fous, API SSE
+├── api-gateway/           Service 5 : /analyze_pcg, filtre des questions, page web
+├── mlflow_server/         Service 6 : import des runs dans le serveur MLflow
+├── docker-compose.yml     la plateforme complète
+└── .github/workflows/     CI/CD
+```
+
+---
+
+## Limites et pistes
+
+- **LLM de l'agent.** Le modèle fine-tuné `cardio-llm` a été testé dans la plateforme : il répond au bon
+  format pour l'interprétation des résultats du Service 3, mais sur la consigne RAG (citer les passages) il
+  relie parfois un son anormal à une maladie ; le garde-fou de sortie a refusé ces réponses. L'agent utilise
+  donc `qwen2.5:3b`. Piste : ré-entraîner `cardio-llm` en ajoutant des exemples au format RAG.
+- **Petit LLM sur CPU.** `qwen2.5:3b` ne respecte pas toujours le format ; le garde-fou affiche alors un
+  message de refus plutôt qu'une réponse non vérifiée. Pistes : un 2ᵉ essai automatique, un GPU.
+- **Décision par enregistrement** : la moyenne des segments dilue un souffle présent sur peu de segments
+  (AUC 0,936 par enregistrement contre 0,961 par segment en validation croisée). Piste : maximum ou vote.
+- **Identifiant patient** absent de PhysioNet 2016 : le regroupement anti-fuite se fait par enregistrement
+  pour cette source.
+- Données uniquement en anglais pour le RAG ; recommandations ESC non mises à jour automatiquement.
+
+---
+
