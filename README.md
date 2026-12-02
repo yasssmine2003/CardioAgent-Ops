@@ -6,12 +6,7 @@
 **Plateforme multi-agents d'aide à l'interprétation des sons cardiaques (PCG).**
 Un enregistrement `.wav` est analysé par un modèle audio, mis en contexte avec les recommandations
 de l'ESC (European Society of Cardiology) grâce à un RAG, puis expliqué par un LLM, avec des
-garde-fous à l'entrée et à la sortie. Toute la plateforme tourne en **6 services Docker**.
-
-> ⚠️ Projet pédagogique : les résultats ne constituent pas un diagnostic médical.
-
-Mini-projet *Nouvelles Architectures* — ENSIT, 3ᵉ année Génie Informatique, 2026-2027
-Encadrant : Dr. Mehrez Boulares · Réalisé en binôme par **Yasmine Bouchami** et **Sirine**
+garde-fous à l'entrée et à la sortie. Toute la plateforme tourne en **6 services Docker**
 
 ---
 
