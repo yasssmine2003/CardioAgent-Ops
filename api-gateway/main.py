@@ -35,6 +35,7 @@ from pydantic import ValidationError
 
 import config
 from orchestrator_client import OrchestratorError, stream_analysis
+from question_guard import check_question
 from schemas import AnalysisResult, Stage
 
 logger = logging.getLogger("api_gateway")
@@ -141,6 +142,10 @@ async def prepare(file: UploadFile, question: str) -> dict:
     question = question.strip() or config.DEFAULT_QUESTION
     if len(question) > config.MAX_QUESTION_CHARS:
         raise HTTPException(422, f"Question de plus de {config.MAX_QUESTION_CHARS} caractères")
+    guard = check_question(question)                  # garde-fou d'entrée (question_guard.py)
+    if not guard.allowed:
+        logger.warning("Question refusée (catégorie : %s)", guard.category)   # pas le texte : vie privée
+        raise HTTPException(422, guard.message)
 
     analysis_id = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:8]}"
     save_upload(analysis_id, content)

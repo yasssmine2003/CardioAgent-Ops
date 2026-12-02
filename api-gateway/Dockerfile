@@ -1,5 +1,6 @@
 # Stage 1: Build des dépendances
 FROM python:3.11-slim AS builder
+ENV PIP_DEFAULT_TIMEOUT=300 PIP_RETRIES=10
 
 WORKDIR /app
 
@@ -22,7 +23,7 @@ COPY *.py ./
 COPY static ./static
 
 # Donner les droits à l'utilisateur non-root
-RUN chown -R appuser:appuser /app
+RUN mkdir -p /app/uploads && chown -R appuser:appuser /app
 USER appuser
 
 ENV PATH="/opt/venv/bin:$PATH"

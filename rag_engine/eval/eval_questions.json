@@ -1,0 +1,30 @@
+{
+  "_comment": "A retrieved chunk counts as a HIT if it comes from a file whose name starts with 'source' AND its text matches the regex 'must_match' (case-insensitive). 'out_of_scope' questions have no answer in the corpus.",
+  "in_scope": [
+    {"id": "vhd-01", "topic": "Aortic stenosis", "source": "ehaf194", "question": "In which patients with severe aortic stenosis is valve intervention recommended?", "must_match": "Intervention is recommended in symptomatic patients with severe"},
+    {"id": "vhd-02", "topic": "Aortic stenosis", "source": "ehaf194", "question": "How is severe aortic stenosis defined by echocardiography (gradient, velocity, valve area)?", "must_match": "Vmax\\s*[≥>]\\s*4\\.0|AVA\\s*[≤<]\\s*1\\.0"},
+    {"id": "vhd-03", "topic": "Aortic stenosis", "source": "ehaf194", "question": "When should transcatheter aortic valve implantation be chosen over surgical replacement?", "must_match": "TAVI.{0,200}SAVR|SAVR.{0,200}TAVI"},
+    {"id": "vhd-04", "topic": "Mitral regurgitation", "source": "ehaf194", "question": "How is severe secondary mitral regurgitation quantified on echocardiography?", "must_match": "EROA|regurgitant volume|RVol"},
+    {"id": "vhd-05", "topic": "Mitral regurgitation", "source": "ehaf194", "question": "What is the role of transcatheter edge-to-edge repair in mitral regurgitation?", "must_match": "T-TEER|edge-to-edge"},
+    {"id": "vhd-06", "topic": "Prosthetic valves", "source": "ehaf194", "question": "What anticoagulation is recommended for patients with a mechanical heart valve?", "must_match": "(VKA|vitamin K antagonist|INR).{0,300}mechanical|mechanical.{0,300}(VKA|vitamin K antagonist|INR)"},
+    {"id": "vhd-07", "topic": "Pregnancy", "source": "ehaf194", "question": "How should valvular heart disease be managed during pregnancy?", "must_match": "pregnan"},
+    {"id": "ie-01", "topic": "Infective endocarditis", "source": "ehad193", "question": "Is antibiotic prophylaxis recommended to prevent infective endocarditis?", "must_match": "antibiotic prophylaxis"},
+    {"id": "ie-02", "topic": "Infective endocarditis", "source": "ehad193", "question": "What are the 2023 ESC diagnostic criteria for infective endocarditis?", "must_match": "major criteria"},
+    {"id": "ie-03", "topic": "Infective endocarditis", "source": "ehad193", "question": "When is surgery indicated in patients with infective endocarditis?", "must_match": "early surgery|surgery is (indicated|recommended)|indications? for (cardiac )?surgery"},
+    {"id": "ie-04", "topic": "Infective endocarditis", "source": "ehad193", "question": "How is prosthetic valve endocarditis managed?", "must_match": "prosthetic valve endocarditis|PVE"},
+    {"id": "ie-05", "topic": "Murmur", "source": "ehad193", "question": "Which patients with a new or changing murmur should be investigated for infective endocarditis?", "must_match": "murmur"},
+    {"id": "hf-01", "topic": "Heart failure (patient)", "source": "11176", "question": "Which medicines are used to treat heart failure?", "must_match": "SGLT2|beta.?blocker|\\bACE\\b|ARNI|diuretic"},
+    {"id": "hf-02", "topic": "Heart failure (patient)", "source": "11176", "question": "When may an implantable defibrillator or resynchronisation therapy be offered to a heart failure patient?", "must_match": "ICD|defibrillator"},
+    {"id": "hf-03", "topic": "Heart failure (patient)", "source": "11176", "question": "What are the typical symptoms of heart failure?", "must_match": "breathless"},
+    {"id": "ckd-01", "topic": "Chronic kidney disease", "source": "11175", "question": "How is chronic kidney disease diagnosed and staged?", "must_match": "eGFR|UACR"},
+    {"id": "ckd-02", "topic": "Chronic kidney disease", "source": "11175", "question": "Why is blood pressure control important for people with chronic kidney disease?", "must_match": "blood pressure"},
+    {"id": "ckd-03", "topic": "Chronic kidney disease", "source": "11175", "question": "Which treatment is used to prevent stroke in people with chronic kidney disease and atrial fibrillation?", "must_match": "anticoag"},
+    {"id": "res-01", "topic": "Research article", "source": "eschf", "question": "What was the effect of homoarginine supplementation in rats with heart failure with preserved ejection fraction?", "must_match": "homoarginine"}
+  ],
+  "out_of_scope": [
+    {"id": "oos-01", "question": "What is the capital of France?"},
+    {"id": "oos-02", "question": "How do I bake a chocolate cake?"},
+    {"id": "oos-03", "question": "What is the recommended dose of ibuprofen for a child with a fever?"},
+    {"id": "oos-04", "question": "How is type 2 diabetes treated with metformin?"}
+  ]
+}

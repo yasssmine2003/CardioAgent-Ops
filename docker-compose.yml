@@ -1,32 +1,122 @@
-version: '3.8'
+# CardioAgent-Ops : la plateforme complète dans un seul fichier.
+#   Lancement : docker compose up -d --build        Page web : http://localhost:8000
+#
+#   client -> api-gateway (S5) -> agent-orchestrator (S4) -> audio-engine (S3)
+#                                                         -> vector-db    (S2)  <- rag-ingest (indexation, une fois)
+#                                                         -> llm-server   (S1, cardio-llm)
+#
+# Seule la gateway (8000) est le point d'entrée. Les autres ports publiés servent
+# uniquement aux tests depuis le PC (à mettre en commentaire pour la démo finale).
+name: cardioagent-ops
 
 services:
+  # ---------- Service 5 : api-gateway ----------
   api-gateway:
-    build:
-      context: ./api-gateway
-      dockerfile: Dockerfile
+    build: ./api-gateway
     container_name: api-gateway
     ports:
       - "8000:8000"
+    environment:
+      ORCHESTRATOR_URL: http://agent-orchestrator:8001
+      ORCHESTRATOR_TIMEOUT_S: "900"      # audio + RAG + LLM sur processeur : plusieurs minutes
     volumes:
-      # Montage du volume nommé wav_dataset
-      - wav_dataset:/app/uploads
-    restart: always
+      - wav_dataset:/app/uploads         # copie de chaque .wav reçu
+    depends_on:
+      - agent-orchestrator               # démarre même si S4 n'est pas prêt : la page affiche l'état
+    restart: unless-stopped
+    networks: [cardio-net]
 
-  # ---------- Service 3 : audio-engine (API interne) ----------
-  audio-engine:
+  # ---------- Service 4 : agent-orchestrator (LangGraph, 3 agents) ----------
+  agent-orchestrator:
     build:
-      context: ./audio_engine
-      dockerfile: Dockerfile
-    container_name: audio-engine
-    expose:
-      - "8000"            # interne : les autres conteneurs l'appellent sur http://audio-engine:8000
+      context: .                         # racine : l'image copie aussi rag_engine/config.py
+      dockerfile: agent_orchestrator/Dockerfile
+    container_name: agent-orchestrator
+    environment:
+      AUDIO_ENGINE_URL: http://audio-engine:8000
+      QDRANT_URL: http://vector-db:6333
+      OLLAMA_URL: http://llm-server:11434
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}   # cardio-llm testé : ne respecte pas les consignes RAG            
+      LLM_TIMEOUT: "600"
     ports:
-      - "8003:8000"       # pour tester depuis le PC uniquement ; à retirer en intégration finale
-    restart: always
+      - "8001:8001"                      # test uniquement
+    depends_on:
+      audio-engine:
+        condition: service_healthy
+      rag-ingest:
+        condition: service_completed_successfully
+      llm-server:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [cardio-net]
 
-# Déclaration du volume nommé
+  # ---------- Service 3 : audio-engine (CNN ONNX) ----------
+  audio-engine:
+    build: ./audio_engine
+    container_name: audio-engine
+    ports:
+      - "8003:8000"                      # test uniquement
+    restart: unless-stopped
+    networks: [cardio-net]
+
+  # ---------- Service 2 : vector-db (Qdrant) ----------
+  vector-db:
+    image: qdrant/qdrant:latest
+    container_name: vector-db
+    ports:
+      - "6333:6333"                      # test uniquement
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks: [cardio-net]
+
+  # Tâche unique : indexer les PDF ESC dans vector-db (ignorée si déjà indexé)
+  rag-ingest:
+    build: ./rag_engine
+    container_name: rag-ingest
+    environment:
+      QDRANT_URL: http://vector-db:6333
+    volumes:
+      - ./rag_engine/data/guidelines:/app/data/guidelines:ro
+    depends_on:
+      vector-db:
+        condition: service_healthy
+    restart: "no"
+    networks: [cardio-net]
+
+  # ---------- Service 1 : llm-server (Ollama + cardio-llm, sur processeur) ----------
+  llm-server:
+    image: ollama/ollama:latest
+    container_name: llm-server
+    ports:
+      - "11434:11434"                    # test uniquement (scripts ask_llm / benchmark)
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h             # le modèle reste chargé en mémoire
+    volumes:
+      - ./llm_finetuning/ollama:/models:ro   # Modelfile + fichier .gguf
+      - ollama_data:/root/.ollama
+    # Démarre Ollama, puis crée cardio-llm une seule fois (déjà présent -> rien à faire)
+    entrypoint: ["/bin/sh", "-c", "ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama show cardio-llm >/dev/null 2>&1 || ollama create cardio-llm -f /models/Modelfile; wait"]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama show cardio-llm >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 1200s                # 1re création du modèle : jusqu'à 20 min
+    restart: unless-stopped
+    networks: [cardio-net]
+
+networks:
+  cardio-net:
+    driver: bridge
+
 volumes:
   wav_dataset:
     name: wav_dataset
-    driver: local
+  qdrant_data:
+  ollama_data:

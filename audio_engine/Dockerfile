@@ -1,5 +1,6 @@
 # ---------- Étape 1 : construction (installe les dépendances) ----------
 FROM python:3.12-slim AS builder
+ENV PIP_DEFAULT_TIMEOUT=300 PIP_RETRIES=10
 WORKDIR /build
 COPY requirements-api.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements-api.txt

@@ -1,0 +1,8 @@
+﻿[run]
+source = .
+omit =
+    tests/*
+    test_embeddings.py
+    test_qdrant.py
+    evaluate_rag.py
+    .venv/*
