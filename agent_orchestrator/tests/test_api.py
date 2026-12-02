@@ -63,7 +63,8 @@ def test_stream_has_stage_events_then_final(client):
 def test_final_event_carries_the_result(client):
     final = parse_sse(post(client).text)[-1][1]
     assert final == {"answer": "Answer [vhd.pdf p.12].", "sources": ["vhd.pdf p.12"],
-                     "prediction": "pathological", "probability": 0.91, "audio_error": ""}
+                     "prediction": "pathological", "probability": 0.91, "audio_error": "",
+                     "interpretation": {}}
 
 
 def test_stage_events_expose_results_but_not_the_raw_context(client):

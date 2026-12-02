@@ -24,5 +24,7 @@ class AnalysisResult(BaseModel):
     audio_error: str = Field(default="", description="Vide si le Service 3 a répondu")
     answer: str = Field(min_length=1, description="Explication des agents (Service 4)")
     sources: list[str] = Field(default_factory=list, description="Passages des recommandations ESC cités")
+    interpretation: dict = Field(default_factory=dict,
+                                 description="Interprétation JSON du résultat audio par cardio-llm (vide en mode rag)")
     stages: list[Stage] = Field(default_factory=list, description="Agents exécutés, dans l'ordre")
     duration_s: float = Field(ge=0)

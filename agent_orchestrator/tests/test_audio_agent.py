@@ -33,7 +33,8 @@ def test_labels_are_translated_to_english(monkeypatch, wav, french, english):
     monkeypatch.setattr(audio_module.httpx, "post",
                         fake_post(json={"prediction": french, "probability": 0.87}))
     out = audio_agent(state_for(wav))
-    assert out == {"prediction": english, "probability": 0.87, "audio_error": ""}
+    assert out == {"prediction": english, "probability": 0.87, "audio_error": "",
+                   "audio_result": {"prediction": french, "probability": 0.87}}
 
 
 def test_recording_is_sent_as_multipart_field_file(monkeypatch, wav):

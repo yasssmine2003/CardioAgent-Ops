@@ -144,7 +144,8 @@
                 '<h2>Résultat</h2>' +
                 '<div class="verdict ' + r.prediction + '">' + LABELS[r.prediction] + proba + '</div>' +
                 '<div class="meta">Analyse ' + escapeHtml(r.analysis_id) + ' · ' + r.duration_s.toFixed(1) + ' s' +
-                (r.audio_error ? ' · ' + escapeHtml(r.audio_error) : '') + '</div>' +
+                (r.audio_error ? ' · ' + escapeHtml(r.audio_error) : '') +
+                (r.interpretation && r.interpretation.source ? ' · interprétation : ' + escapeHtml(r.interpretation.source) : '') + '</div>' +
                 '<div class="answer">' + escapeHtml(r.answer) + '</div>' + sources;
             resultPanel.classList.add('active');
         }

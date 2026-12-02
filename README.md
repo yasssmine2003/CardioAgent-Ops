@@ -43,15 +43,16 @@ flowchart LR
    puis transmet au **Service 4**.
 2. L'**agent audio** envoie le `.wav` au **Service 3** : verdict *normal / pathologique* + probabilité.
 3. L'**agent RAG** cherche les 4 passages les plus proches dans les recommandations ESC (**Service 2**).
-4. L'**agent LLM** rédige l'explication en citant ces passages (**Service 1**) ; un garde-fou de sortie
-   vérifie chaque citation et chaque nombre avant de montrer la réponse.
+4. L'**agent LLM** (**Service 1**, notre modèle fine-tuné `cardio-llm`) interprète le résultat complet du
+   Service 3 dans le format appris à l'entraînement (JSON validé par Pydantic, qui ne peut pas contredire le
+   Service 3) ; les passages ESC retrouvés sont cités tels quels, avec leur référence.
 5. La gateway renvoie un JSON validé par Pydantic (ou la progression en direct pour la page web).
 
 ## Les 6 services
 
 | # | Service | Rôle | Technologies | Port (PC) |
 |---|---|---|---|---|
-| 1 | **llm-server** | Sert les LLM : `cardio-llm` (Qwen2.5-7B fine-tuné QLoRA) et `qwen2.5:3b` | Ollama, GGUF Q4_K_M | 11434 *(test)* |
+| 1 | **llm-server** | Sert `cardio-llm` (Qwen2.5-7B fine-tuné QLoRA), utilisé par l'agent | Ollama, GGUF Q4_K_M | 11434 *(test)* |
 | 2 | **vector-db** (+ `rag-ingest`) | Base vectorielle des recommandations ESC (7 PDF, 1 036 passages) | Qdrant, `BAAI/bge-small-en-v1.5` | 6333 *(test)* |
 | 3 | **audio-engine** | Classification normal / pathologique d'un enregistrement | CNN 2D (ONNX), FastAPI | 8003 *(test)* |
 | 4 | **agent-orchestrator** | 3 agents enchaînés, garde-fous anti-hallucination | LangGraph, FastAPI (SSE) | 8001 *(test)* |
@@ -82,7 +83,6 @@ git clone https://github.com/yasssmine2003/CardioAgent-Ops.git
 cd CardioAgent-Ops
 
 docker compose up -d --build                            # 1er lancement : 20 à 40 min (téléchargements)
-docker exec llm-server ollama pull qwen2.5:3b           # LLM utilisé par l'agent (≈ 1,9 Go, une seule fois)
 docker compose ps                                       # tous « healthy », rag-ingest « Exited (0) »
 ```
 
@@ -92,10 +92,16 @@ docker compose ps                                       # tous « healthy », ra
 | rag-ingest | ≈ 5 min (indexation des PDF), puis s'arrête : **normal** | ignoré si déjà indexé |
 | agent-orchestrator | ≈ 1 min (chargement du modèle d'embedding) | ≈ 1 min |
 
-### Choisir le LLM de l'agent
-L'agent utilise `qwen2.5:3b` par défaut (voir [Limites](#limites-et-pistes)). Pour tester le modèle fine-tuné :
+### Les 2 modes de l'agent LLM
+| Mode | Modèle | Ce que fait l'agent |
+|---|---|---|
+| **`cardio`** (par défaut) | `cardio-llm` (fine-tuné) | Interprète le résultat du Service 3 en JSON français (format d'entraînement), puis cite les 2 meilleurs passages ESC tels quels |
+| `rag` | `qwen2.5:3b` | Rédige une réponse en anglais à partir des passages, contrôlée par le garde-fou de citations |
+
+Le mode suit le modèle choisi. Pour le mode `rag` :
 ```powershell
-$env:LLM_MODEL="cardio-llm"; docker compose up -d agent-orchestrator
+docker exec llm-server ollama pull qwen2.5:3b
+$env:LLM_MODEL="qwen2.5:3b"; docker compose up -d agent-orchestrator
 ```
 
 ### Arrêt
@@ -127,13 +133,15 @@ curl.exe -F "file=@exemple.wav" -F "question=Is my heart recording normal?" http
 Réponse (extrait) :
 ```json
 {
-  "analysis_id": "20261202-073209-4f62b1d9",
+  "analysis_id": "20261202-183004-ce457873",
   "prediction": "pathological",
-  "probability": 0.91,
-  "answer": "… [ehaf194.pdf p.19] … This AI result is not a medical diagnosis. Please consult a cardiologist.",
-  "sources": ["ehaf194.pdf p.19", "ehaf194.pdf p.8"],
+  "probability": 0.93,
+  "answer": "Résultat de l'analyse audio : pathologique (fiabilité élevée).\nProbabilité « pathologique » de 0,930, au-dessus du seuil (0,656) … Recommandations ESC en lien avec votre question :\n- [ehaf194.pdf p.19] « … »\n\nOutil d'aide au dépistage : il ne remplace pas un examen médical.",
+  "sources": ["ehaf194.pdf p.19", "11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.12"],
+  "interpretation": {"resultat": "pathologique", "fiabilite": "élevée", "cas_limite": false,
+                     "interpretation": "…", "recommandation": "…", "avertissement": "…", "source": "cardio-llm"},
   "stages": [{"agent": "audio_agent", "status": "done"}, "…"],
-  "duration_s": 68.1
+  "duration_s": 70.5
 }
 ```
 
@@ -150,8 +158,10 @@ Réponse (extrait) :
 1. **Entrée (gateway)** — `api-gateway/question_guard.py` : règles FR/EN contre l'injection de prompt,
    les demandes de prescription, les propos dangereux (renvoi vers le SAMU, 190), les insultes et les données personnelles.
 2. **Pertinence (RAG)** — une question hors sujet ne trouve aucun passage assez proche : le LLM n'est pas appelé.
-3. **Sortie (agent LLM)** — chaque citation doit exister parmi les passages retrouvés, chaque nombre doit
-   apparaître dans le contexte, l'avertissement médical est obligatoire ; sinon la réponse est refusée.
+3. **Sortie (agent LLM)** — mode `cardio` : schéma Pydantic strict (aucun champ inventé, valeurs fermées) et
+   cohérence avec le verdict du Service 3 ; si le LLM échoue, l'interprétation est calculée par les mêmes règles
+   que les données d'entraînement (source indiquée : « règles (repli) »). Mode `rag` : chaque citation doit
+   exister parmi les passages retrouvés, chaque nombre doit apparaître dans le contexte.
 
 ---
 
@@ -195,7 +205,7 @@ Export **GGUF Q4_K_M** (4,68 Go) servi par Ollama sur CPU : schéma respecté à
 Sur 19 questions d'évaluation : **Hit@1 73,7 %, Hit@3 100 %, MRR 0,851** (`rag_engine/eval/report.md`).
 
 ### Plateforme complète
-Analyse de bout en bout (audio + RAG + LLM `qwen2.5:3b` sur CPU) : **≈ 70 s** ; une question refusée
+Analyse de bout en bout (audio + RAG + `cardio-llm` 7B sur CPU) : **≈ 70 s** ; une question refusée
 par le filtre d'entrée est rejetée immédiatement, sans appeler les agents.
 
 ---
@@ -259,12 +269,13 @@ CardioAgent-Ops/
 
 ## Limites et pistes
 
-- **LLM de l'agent.** Le modèle fine-tuné `cardio-llm` a été testé dans la plateforme : il répond au bon
-  format pour l'interprétation des résultats du Service 3, mais sur la consigne RAG (citer les passages) il
-  relie parfois un son anormal à une maladie ; le garde-fou de sortie a refusé ces réponses. L'agent utilise
-  donc `qwen2.5:3b`. Piste : ré-entraîner `cardio-llm` en ajoutant des exemples au format RAG.
-- **Petit LLM sur CPU.** `qwen2.5:3b` ne respecte pas toujours le format ; le garde-fou affiche alors un
-  message de refus plutôt qu'une réponse non vérifiée. Pistes : un 2ᵉ essai automatique, un GPU.
+- **Contrat entre services.** Une première intégration demandait à `cardio-llm` une réponse RAG en anglais avec
+  citations, format jamais vu à l'entraînement : le garde-fou a refusé ses réponses (il reliait parfois un son
+  anormal à une maladie). L'agent l'interroge désormais dans son format d'entraînement. Piste : ré-entraîner
+  `cardio-llm` avec des exemples au format RAG pour qu'il réponde aussi aux questions libres.
+- **La question du patient** sert à choisir les passages ESC, mais n'est pas reformulée par le LLM en mode `cardio`
+  (les passages sont cités tels quels, en anglais).
+- **LLM 7B sur CPU** : ≈ 1 min par analyse. Piste : un GPU.
 - **Décision par enregistrement** : la moyenne des segments dilue un souffle présent sur peu de segments
   (AUC 0,936 par enregistrement contre 0,961 par segment en validation croisée). Piste : maximum ou vote.
 - **Identifiant patient** absent de PhysioNet 2016 : le regroupement anti-fuite se fait par enregistrement
@@ -272,4 +283,3 @@ CardioAgent-Ops/
 - Données uniquement en anglais pour le RAG ; recommandations ESC non mises à jour automatiquement.
 
 ---
-

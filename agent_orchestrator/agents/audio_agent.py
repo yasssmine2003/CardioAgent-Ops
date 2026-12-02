@@ -25,7 +25,7 @@ UNAVAILABLE = "unavailable"
 def _unavailable(reason: str) -> dict:
     """The pipeline keeps going without an audio verdict instead of crashing."""
     print(f"AudioAgent: no audio result ({reason})")
-    return {"prediction": UNAVAILABLE, "probability": 0.0, "audio_error": reason}
+    return {"prediction": UNAVAILABLE, "probability": 0.0, "audio_error": reason, "audio_result": {}}
 
 
 def audio_agent(state: CardioState) -> dict:
@@ -60,4 +60,6 @@ def audio_agent(state: CardioState) -> dict:
     except (ValueError, KeyError, TypeError) as exc:
         return _unavailable(f"unexpected audio-engine response ({exc!r})")
 
-    return {"prediction": prediction, "probability": probability, "audio_error": ""}
+    # the full response is kept for cardio-llm, which was trained on this exact format
+    return {"prediction": prediction, "probability": probability, "audio_error": "",
+            "audio_result": body}

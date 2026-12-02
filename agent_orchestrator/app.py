@@ -9,7 +9,8 @@
                                "prediction": "pathological", "probability": 0.91}
         ... same for knowledge_rag_agent (adds "sources") and reasoning_llm_agent ...
         event: final    data: {"answer": "...", "sources": [...], "prediction": "...",
-                               "probability": 0.91, "audio_error": ""}
+                               "probability": 0.91, "audio_error": "",
+                               "interpretation": {...}}   (cardio-llm JSON, {} in "rag" mode)
         event: error    data: {"detail": "..."}        (only if the pipeline crashes)
 
 The final answer is sent in one piece, not token by token: the guardrail must validate
@@ -110,8 +111,8 @@ def create_app(graph=None, warm: bool | None = None) -> FastAPI:
                 path.write_bytes(content)
                 state = {
                     "audio_path": str(path), "user_question": question,
-                    "prediction": "", "probability": 0.0, "audio_error": "",
-                    "medical_context": "", "sources": [], "final_response": "",
+                    "prediction": "", "probability": 0.0, "audio_error": "", "audio_result": {},
+                    "medical_context": "", "sources": [], "final_response": "", "interpretation": {},
                 }
                 try:
                     yield sse("stage", {"agent": PIPELINE[0], "status": "running"})
@@ -128,6 +129,7 @@ def create_app(graph=None, warm: bool | None = None) -> FastAPI:
                         "prediction": state["prediction"],
                         "probability": state["probability"],
                         "audio_error": state["audio_error"],
+                        "interpretation": state.get("interpretation", {}),
                     })
                 except Exception as exc:
                     logger.exception("Pipeline failed")

@@ -161,3 +161,12 @@ def test_platform_degraded_when_a_service_is_down(tmp_path, monkeypatch):
     assert body["dependencies"]["agent-orchestrator"] == {"status": "down", "detail": "ConnectError"}
     assert body["dependencies"]["llm-server"]["detail"] == "HTTP 500"
     assert body["dependencies"]["audio-engine"]["status"] == "up"
+
+
+def test_cardio_llm_interpretation_is_passed_through(tmp_path, monkeypatch):
+    interp = {"resultat": "normal", "fiabilite": "élevée", "cas_limite": False, "source": "cardio-llm"}
+    stream = stream_ok().replace(sse("final", FINAL), sse("final", {**FINAL, "interpretation": interp}))
+    handler = lambda r: httpx.Response(200, text=stream, headers={"content-type": "text/event-stream"})
+    with make_client(handler, tmp_path, monkeypatch) as c:
+        body = c.post("/analyze_pcg", files={"file": WAV}).json()
+    assert body["interpretation"] == interp

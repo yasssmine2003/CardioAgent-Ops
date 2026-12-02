@@ -3,7 +3,7 @@
 #
 #   client -> api-gateway (S5) -> agent-orchestrator (S4) -> audio-engine (S3)
 #                                                         -> vector-db    (S2)  <- rag-ingest (indexation, une fois)
-#                                                         -> llm-server   (S1)
+#                                                         -> llm-server   (S1, cardio-llm fine-tuné)
 #   mlflow-server (S6) : suivi des expériences, http://localhost:5000
 #
 # Seule la gateway (8000) est le point d'entrée. Les autres ports publiés servent
@@ -37,7 +37,7 @@ services:
       AUDIO_ENGINE_URL: http://audio-engine:8000
       QDRANT_URL: http://vector-db:6333
       OLLAMA_URL: http://llm-server:11434
-      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}   # cardio-llm testé : ne respecte pas les consignes RAG
+      LLM_MODEL: ${LLM_MODEL:-cardio-llm}   # notre modèle fine-tuné (mode « cardio ») ; qwen2.5:3b -> mode « rag »
       LLM_TIMEOUT: "600"
     ports:
       - "8001:8001"                      # test uniquement
