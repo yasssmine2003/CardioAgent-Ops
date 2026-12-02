@@ -1,9 +1,10 @@
-# CardioAgent-Ops : la plateforme complète dans un seul fichier.
+# CardioAgent-Ops : la plateforme complète (6 services) dans un seul fichier.
 #   Lancement : docker compose up -d --build        Page web : http://localhost:8000
 #
 #   client -> api-gateway (S5) -> agent-orchestrator (S4) -> audio-engine (S3)
 #                                                         -> vector-db    (S2)  <- rag-ingest (indexation, une fois)
-#                                                         -> llm-server   (S1, cardio-llm)
+#                                                         -> llm-server   (S1)
+#   mlflow-server (S6) : suivi des expériences, http://localhost:5000
 #
 # Seule la gateway (8000) est le point d'entrée. Les autres ports publiés servent
 # uniquement aux tests depuis le PC (à mettre en commentaire pour la démo finale).
@@ -36,7 +37,7 @@ services:
       AUDIO_ENGINE_URL: http://audio-engine:8000
       QDRANT_URL: http://vector-db:6333
       OLLAMA_URL: http://llm-server:11434
-      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}   # cardio-llm testé : ne respecte pas les consignes RAG            
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}   # cardio-llm testé : ne respecte pas les consignes RAG
       LLM_TIMEOUT: "600"
     ports:
       - "8001:8001"                      # test uniquement
@@ -111,6 +112,27 @@ services:
     restart: unless-stopped
     networks: [cardio-net]
 
+  # ---------- Service 6 : mlflow-server (suivi centralisé des expériences) ----------
+  mlflow-server:
+    image: ghcr.io/mlflow/mlflow:v2.22.0
+    container_name: mlflow-server
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    ports:
+      - "5000:5000"                      # interface web MLflow : http://localhost:5000
+    volumes:
+      - mlflow_data:/mlflow              # base des runs + fichiers (gardés si on recrée le conteneur)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks: [cardio-net]
+
 networks:
   cardio-net:
     driver: bridge
@@ -120,3 +142,4 @@ volumes:
     name: wav_dataset
   qdrant_data:
   ollama_data:
+  mlflow_data:
