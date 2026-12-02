@@ -1,0 +1,240 @@
+{
+  "model": "qwen2.5:7b",
+  "stats": {
+    "specific": {
+      "n": 26,
+      "grounded": 7,
+      "refused": 0
+    },
+    "vague": {
+      "n": 1,
+      "grounded": 0,
+      "refused": 0
+    },
+    "not_covered": {
+      "n": 6,
+      "grounded": 0,
+      "refused": 0
+    }
+  },
+  "details": [
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "Transcatheter edge-to-edge repair is recommended for patients who are inoperable or high risk according to the Heart Team, as per the European Society of Cardiology guideline [ehaf194.pdf p.71]. This recommendation applies to patients who are high risk for surgery. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The passages do not explicitly address treatment options for atrial fibrillation and mitral valve disease. However, they do mention that in patients with atrial secondary mitral regurgitation, MV surgery, AF ablation if indicated, and left atrial appendage occlusion (LAAO) should be considered after optimizing medical therapy [ehaf194.pdf p.45]. For mitral valve disease, surgical intervention is recommended for symptomatic patients with unfavorable anatomy or contraindications to percutaneous mitral commissurotomy [ehaf194.pdf p.71]. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "Invasive coronary angiography may not be necessary for TAVI candidates if procedural planning CT angiography is of sufficient quality to rule out significant coronary artery disease [ehad194 (p.9), ehad194 (p.22)]. This recommendation is based on the quality of the CT angiography and the suitability of the patient's anatomy for TAVI. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The guideline suggests that surgery for degenerative mitral stenosis with mitral annular calcification in elderly patients is technically challenging and high risk [ehaf194.pdf p.47]. However, it does not explicitly state that surgery is a viable option for these patients. The passages focus more on the challenges and risks associated with surgery rather than providing a definitive recommendation. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The guideline recommends that intervention is recommended in symptomatic patients with severe aortic stenosis, regardless of left ventricular function. For asymptomatic patients, intervention is advised if the left ventricular end-systolic diameter (LVESD) is greater than 50 mm or if the left ventricular end-systolic diameter indexed to body surface area (LVESDi) is greater than 25 mm/m2, especially in patients with a small body surface area (BSA <1.68 m2). Urgent heart surgery should be performed under careful haemodynamic monitoring to avoid rapid changes in volume status and to promptly treat any arrhythmias. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not provide specific recommendations for heart valve repair or replacement before giving birth if you have heart valve disease. They emphasize that decisions regarding management before and during pregnancy should be taken after discussion by the multidisciplinary Pregnancy Heart Team. Unplanned pregnancies should be discouraged, and certain conditions, such as severe symptomatic AS, should be corrected prior to considering pregnancy. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The decision between transcatheter and surgical closure of a paravalvular leak should be based on a Heart Team evaluation, considering patient risk status, leak morphology, and local expertise. [ehaf194.pdf p.14] [ehaf194.pdf p.66] [ehaf194.pdf p.75] This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The ESC National Cardiac Societies actively involved in the review process of the 2023 Guidelines for the management of endocarditis include Algeria, Armenia, Austria, and Belgium, among others. However, the passages do not specify who was involved in reviewing the guidelines for managing endocarditis in 2023. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The European Society of Cardiology (ESC) National Cardiac Societies from the United Kingdom, Denmark, France, Belgium, Germany, Spain, and Greece actively participated in the review process of the guidelines. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The guideline does not specify the frequency of gentamicin doses for treating blood culture-negative infective endocarditis. It only states that gentamicin should be given in 3 equally divided doses of 3 mg/kg/day intravenously or intramuscularly. Serum gentamicin concentrations should be monitored weekly, with pre-dose concentrations <1 mg/L and post-dose concentrations around 10–12 mg/L. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The best treatment approach for complicated infective endocarditis is to manage it in a Heart Valve Centre with immediate surgical facilities and an 'Endocarditis Team' to improve outcomes. [ehad193 (1).pdf p.65, p.68] This multidisciplinary team should include specialists with direct involvement in diagnosis and therapy, adapting to the patient's clinical needs. [ehad193 (1).pdf p.16] The audio result indicates a normal heart sound, but this does not affect the treatment approach for complicated IE. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The passages do not explicitly address whether echocardiography is necessary for diagnosing infective endocarditis when TTE is positive. However, TOE is recommended in patients with suspected IE, even in cases with positive TTE, except in isolated right-sided native valve IE with good quality TTE examination and unequivocal echocardiographic findings [ehad193 (1).pdf p.11]. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages indicate that people with chronic kidney disease (CKD) have a higher risk of developing heart disease, including heart attacks, heart failure, and irregular heart rhythms. CKD can also lead to heart valve problems due to calcium deposits. However, the passages do not directly address the connection between kidney disease and heart disease in the context of a pathological heart sound. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages indicate that people with chronic kidney disease (CKD) have a higher risk of cardiovascular disease (CVD), including heart attack and stroke. However, the passages do not directly address whether kidney disease increases the likelihood of a heart attack or stroke compared to the general population. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages state that people with chronic kidney disease (CKD) can still receive treatment for heart failure, including medications like ACE inhibitors, ARBs, and SGLT2 inhibitors, which are important for long-term benefits. Decisions about treatments should be made based on kidney function, heart condition, and other medical problems. The presence of CKD does not automatically prevent the use of these treatments. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages state that medications like ACE inhibitors, ARBs, and SGLT2 inhibitors should not be stopped automatically if kidney function changes slightly after treatment begins. Your healthcare team will monitor your kidney and heart function over time to ensure you are receiving the right treatments. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "When your heart failure suddenly worsens, you may experience more severe symptoms such as increased breathlessness and fluid build-up, which may require urgent medical treatment and hospitalization. During hospitalization, your medications will be optimized, and you will have follow-up appointments to review your condition and adjust treatments as needed. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "citation not in retrieved passages: [ehad193 (1).pdf p.10]"
+      ],
+      "answer": "The passages do not specifically address how doctors monitor kidney function and fluid removal during treatment for heart failure. However, they do state that repeated blood tests and measurement of urinary production through a urinary catheter are often needed to monitor the effect of diuretic treatments and evaluate kidney function [ehad193 (1).pdf p.10]. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The passages state that when the heart does not pump efficiently, blood and fluid can build up in the lungs or legs, leading to congestion [11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.3]. This can occur due to reduced blood supply, infections, inflammation, or certain drugs affecting the heart muscle [11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.3]. The audio result indicates a normal heart-sound recording, but does not address the current pumping efficiency of the heart. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "Personalize your heart failure treatment by discussing self-care and lifestyle changes with your healthcare team. They can help you with cardiac rehabilitation, exercise planning, and managing other health conditions. Regular follow-up appointments are important to review your symptoms and adjust medications as needed. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation",
+        "audio result linked to a specific condition"
+      ],
+      "answer": "The key goals of heart failure treatment, as per the European Society of Cardiology guidelines, are to improve quality of life and help you live longer, reduce the risk of symptoms worsening and hospital stays, and decrease symptoms to improve your quality of life. Achieving these goals involves multidisciplinary care, medication management, and regular follow-up. The audio result indicates a pathological heart sound, which may be related to your heart failure, but does not specify a condition. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The European Society of Cardiology guidelines indicate that heart failure with preserved ejection fraction (HFpEF) is characterized by diastolic dysfunction, reduced endothelial function, increased arterial stiffness, and exercise intolerance with skeletal muscle fiber atrophy and contractile dysfunction.1,2 These characteristics are closely related to nitric oxide (NO) metabolism and NO synthase, with arginine involvement.3 This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages indicate that nitric oxide (NO) metabolism is closely related to heart failure with preserved ejection fraction (HFpEF), with reduced NO levels observed in HFpEF models. However, supplementation with homoarginine, which is involved in NO metabolism, did not improve left ventricular function in these models. This suggests a complex relationship between NO metabolism and HFpEF, but no clear beneficial effect was found with direct NO modulation. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "L'European Society of Cardiology ne recommande pas une échocardiographie Doppler transesophageale (ETT) en cas de valvulopathie sans indication spécifique, comme une diminution de la capacité fonctionnelle ou un ECG anormal. Pour une valvulopathie, l'examen de première ligne est l'échocardiographie transthoracique (TTE). Cette recommandation ne couvre pas spécifiquement l'indication d'une ETT en cas de valvulopathie sans ces critères. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "Les passages ne fournissent pas de recommandation spécifique pour les patients souffrant d'une valvulopathie aortique qui doivent subir une chirurgie. Ils discutent plutôt de la gestion des patients symptomatiques et asymptomatiques, ainsi que des stratégies préopératoires. Citation: \"Chez un patient symptomatique, la chirurgie doit être différée. S’il n’est pas possible de différer la chirurgie, il est recommandé de discuter une valvuloplastie au ballon en attendant un remplacement définitif à distance de l’intervention. (Classe I).\" Ces recommandations s'appliquent aux patients symptomatiques, mais ne couvrent pas les patients asymptomatiques nécessitant une chirurgie urgente. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "Les patients porteurs de dispositifs cardiaques implantables (Pacemaker et défibrillateur) doivent bénéficier d'une gestion rigoureuse de leur dispositif. Un contrôle spécialisé doit avoir lieu dans l'année précédant la chirurgie pour le Pacemaker et dans les 6 mois pour le défibrillateur. Il est recommandé de déprogrammer la détection et le traitement des troubles du rythme avant la chirurgie pour éviter un choc inapproprié. Ces mesures sont importantes pour la gestion des patients avant et pendant une chirurgie. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "vague",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "Further tests are recommended, particularly if there is a pathological heart sound, to monitor for potential LV damage or progression of valve disease. Cardiac magnetic resonance or multi-slice electrocardiographic-triggered CCT/CMR scans may be useful, especially if there is a dilated ascending aorta. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not provide information on the vaccination schedule for infants. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not provide information on the vaccination schedule for infants. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not address treatment for lower back pain. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not address treatment for lower back pain. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not provide information on the treatment of Lyme disease. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "The passages do not provide information on the treatment of Lyme disease. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    }
+  ]
+}

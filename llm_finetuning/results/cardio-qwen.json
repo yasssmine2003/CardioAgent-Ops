@@ -1,0 +1,189 @@
+{
+  "model": "cardio-qwen",
+  "stats": {
+    "specific": {
+      "n": 26,
+      "grounded": 25,
+      "refused": 0
+    },
+    "vague": {
+      "n": 1,
+      "grounded": 1,
+      "refused": 1
+    },
+    "not_covered": {
+      "n": 6,
+      "grounded": 6,
+      "refused": 6
+    }
+  },
+  "details": [
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "In patients with atrial SMR, MV surgery, AF ablation if indicated, and LAAO should be considered after optimization of medical therapy [ehaf194.pdf p.71]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "In transcatheter procedures, which allow a sequential approach, downstream lesions should be treated first to prevent potential haemodynamic deterioration and allow improvement of upstream lesions due to changing loading conditions and reverse remodelling [ehaf194.pdf p.71]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "PCI should be considered in patients with a primary indication to undergo TAVI and ≥90% coronary artery stenosis in segments with a reference diameter ≥2.5 mm [ehaf194.pdf p.9]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "In elderly patients with degenerative MS and MAC, surgery is technically challenging and high risk [ehaf194.pdf p.47]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "AV surgery is recommended in asymptomatic patients with severe AR and LVESD >50 mm or LVESDi >25 mm/m2 [especially in patients with small body size (BSA <1.68 m2)] or resting LVEF ≤50% [ehaf194.pdf p.73]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "In patients with symptomatic severe AS requiring urgent high-risk NCS, BAV or TAVI should be considered prior to surgery [ehaf194.pdf p.71]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "It is recommended that the decision between transcatheter or surgical closure of clinically significant PVLs is based on Heart Team evaluation, including patient risk, leak morphology, and local expertise [ehaf194.pdf p.66]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "ESC National Cardiac Societies actively involved in the review process of the 2023 Guidelines for the management of endocarditis [ehad193 (1).pdf p.74]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "ESC National Cardiac Societies actively involved in the review process of the 2023 Guidelines for the management of endocarditis [ehad193 (1).pdf p.74]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "If cardiac surgery is indicated, molecular diagnosis can be performed [ehad193 (1).pdf p.38]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "For patients with uncomplicated IE managed in a Referring Centre, early and regular communication between the local and the Heart Valve Centre endocarditis teams is recommended to improve the outcomes of the patients [ehad193 (1).pdf p.68]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "TOE is recommended in patients with suspected IE, even in cases with positive TTE, except in isolated right-sided native valve IE with good quality TTE examination and unequivocal echocardiographic findings [ehad193 (1).pdf p.11]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The link between CKD and CVD Diseases of the kidney and of the cardiovascular system are closely linked – one can increase the chance of getting the other and making it worse [11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.5]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The link between CKD and CVD Diseases of the kidney and of the cardiovascular system are closely linked – one can increase the chance of getting the other and making it worse [11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.5]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "For some people with CKD and stable coronary artery disease, clopidogrel may be preferred over aspirin [11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.10]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "Because these medicines provide important long-term benefits, they should not be stopped automatically if kidney function changes slightly after treatment begins [11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.9]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "If fluid removal is working well and symptoms are improving, doctors will often continue diuretic treatment, because removing excess fluid is important for recovery [11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.10]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "To monitor the effect of these treatments and to evaluate kidney function, repeated blood tests and measurement of urinary production through a urinary catheter is often need [11175 ESC Patient Version of Chronic Kidney Disease_final (1).pdf p.10]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The Heart What is Heart Failure? The heart has several working parts [11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.3]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The types of tests and investigations you may have to diagnose your condition are shown below: Following diagnosis, healthcare professionals will often classify your symptoms using the New York Heart Association (NYHA) Functional Classification system, according to the severity of your symptoms and how they affect your physical activity [11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.6]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "For decompensated heart failure, the aims of treatment are to: • Stabilise symptoms as quickly as possible, often in hospital [11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.4]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "The left ventricle does not squeeze as strongly as it should so less blood is pumped out with each beat [11176_ESC Heart Failure Patient Guidelines_v6 (1).pdf p.4]. The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [
+        "no citation"
+      ],
+      "answer": "In our HFpEF animal model, hArg levels are signiﬁcantly reduced (Table 1 and Büttner et al.5). The retrieved passages do not give further detail on this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "Il n’existe pas d’indication à une ETT en dehors de ces situations (classe III) Test de stress L’épreuve d’effort (tapis ou cyclo-ergomètre) n’est pas recommandée en pratique clinique [S127979602300089X.pdf p.8]. Les passages retrouvés ne donnent pas plus de détails à ce sujet. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "Rétrécissement aortique serré Les recommandations sont claires sur la stratégie péri-opératoire concernant les patients souffrant d’une valvulopathie aortique [S127979602300089X.pdf p.12]. Il est recommandé d’arrêter le tabac au moins 4 semaines avant la chirurgie (Classe I) [S127979602300089X.pdf p.9]. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "specific",
+      "problems": [],
+      "answer": "Rétrécissement aortique serré Les recommandations sont claires sur la stratégie péri-opératoire concernant les patients souffrant d’une valvulopathie aortique [S127979602300089X.pdf p.12]. Il est donc recommandé de réaliser un ECG, le dosage préopératoire des biomarqueurs cardiaques ainsi que d’évaluer la capacité fonctionnelle [S127979602300089X.pdf p.5]. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "vague",
+      "problems": [],
+      "answer": "The audio analysis classified the recording as pathological (probability of pathological sound: 0.60); this is an automated classification and does not identify any specific condition. The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [],
+      "answer": "The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [],
+      "answer": "The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [],
+      "answer": "The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [],
+      "answer": "The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [],
+      "answer": "The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    },
+    {
+      "kind": "not_covered",
+      "problems": [],
+      "answer": "The retrieved guidelines do not contain enough information to answer this. This AI result is not a medical diagnosis. Please consult a cardiologist."
+    }
+  ]
+}

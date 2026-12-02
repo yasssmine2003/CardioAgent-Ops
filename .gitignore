@@ -16,3 +16,7 @@ node_modules/
 .coverage
 coverage.xml
 .pytest_cache/
+
+llm_finetuning/*.zip
+llm_finetuning/results/*.log
+llm_finetuning/results/*.done

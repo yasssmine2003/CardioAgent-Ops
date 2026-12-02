@@ -1,0 +1,10 @@
+
+Model: qwen2.5:7b   examples: 33   time: 558s
+
+kind            n  grounded  refused
+specific       26       27%       0%
+vague           1        0%       0%
+not_covered     6        0%       0%
+
+grounded = passes the runtime guardrail (valid citations, no invented numbers, one disclaimer, ...)
+refused  = says the guidelines do not cover it (should be ~100% for not_covered, low elsewhere)

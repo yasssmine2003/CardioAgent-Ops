@@ -45,15 +45,21 @@ services:
     networks:
       - docker-network
 
-  # Service 1 - local LLM server (Ollama). Needs Docker Desktop GPU support;
-  # remove the 'deploy' block to run on CPU only.
+  # Service 1 - local LLM server (Ollama) as a container. OPTIONAL profile "docker-llm":
+  # on a 4 GB laptop GPU the 7B model is ~4x slower here than in a native Ollama, so by
+  # default the orchestrator uses the Ollama running on the host (see agent-orchestrator).
+  # Use the container instead with:
+  #   OLLAMA_URL=http://llm-server:11434 docker compose --profile docker-llm up -d
+  # Needs Docker Desktop GPU support; remove the 'deploy' block to run on CPU only.
   llm-server:
+    profiles: ["docker-llm"]
     image: ollama/ollama:latest
     container_name: llm-server
     ports:
       - "11435:11434"     # host 11435: 11434 is usually taken by a native Ollama install
     volumes:
       - ollama_data:/root/.ollama
+      - ./llm_finetuning:/models:ro      # GGUF + Modelfile of the fine-tuned model
     deploy:
       resources:
         reservations:
@@ -71,12 +77,31 @@ services:
 
   # One-shot job: download the model into the ollama_data volume (skipped if present)
   llm-pull:
+    profiles: ["docker-llm"]
     image: ollama/ollama:latest
     container_name: llm-pull
     environment:
       OLLAMA_HOST: http://llm-server:11434
       LLM_MODEL: qwen2.5:3b
     entrypoint: ["/bin/sh", "-c", "ollama pull $$LLM_MODEL"]
+    depends_on:
+      llm-server:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - docker-network
+
+  # One-shot job: register the fine-tuned model (GGUF q4_k_m) in Ollama as "cardio-qwen"
+  llm-create:
+    profiles: ["docker-llm"]
+    image: ollama/ollama:latest
+    container_name: llm-create
+    working_dir: /models
+    environment:
+      OLLAMA_HOST: http://llm-server:11434
+    volumes:
+      - ./llm_finetuning:/models:ro
+    entrypoint: ["/bin/sh", "-c", "ollama create cardio-qwen -f /models/Modelfile"]
     depends_on:
       llm-server:
         condition: service_healthy
@@ -92,17 +117,19 @@ services:
     container_name: agent-orchestrator
     environment:
       QDRANT_URL: http://vector-db:6333
-      OLLAMA_URL: http://llm-server:11434
-      LLM_MODEL: qwen2.5:3b
+      # Fine-tuned model served by the Ollama running natively on the host
+      # (create it once there:  cd llm_finetuning && ollama create cardio-qwen -f Modelfile)
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-cardio-qwen}
       AUDIO_ENGINE_URL: http://audio-engine:8000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; Docker Desktop has it already
     ports:
       - "8001:8001"       # the api-gateway reaches it as http://agent-orchestrator:8001
     depends_on:
       audio-engine:
         condition: service_healthy
       rag-ingest:
-        condition: service_completed_successfully
-      llm-pull:
         condition: service_completed_successfully
     networks:
       - docker-network

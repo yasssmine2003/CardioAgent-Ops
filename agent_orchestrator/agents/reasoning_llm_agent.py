@@ -8,7 +8,7 @@ from graph.state import CardioState
 
 # Docker: OLLAMA_URL=http://llm-server:11434.  Local dev: the published port.
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:3b")
+LLM_MODEL = os.getenv("LLM_MODEL", "cardio-qwen")  # fine-tuned; baseline: qwen2.5:3b / qwen2.5:7b
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "300"))  # first call loads the model
 
 
