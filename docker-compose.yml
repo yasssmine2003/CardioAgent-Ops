@@ -2,13 +2,34 @@
 # llm-pull, agent-orchestrator). TODO: add api-gateway, mlflow-server.
 
 services:
+  # Service 5 - api-gateway (Yassmin's gateway: web page + /analyze_pcg + live progress).
+  # The only entry point for users: http://localhost:8000
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      ORCHESTRATOR_URL: http://agent-orchestrator:8001
+      ORCHESTRATOR_TIMEOUT_S: "900"      # audio + RAG + LLM can take minutes on a laptop
+      LLM_SERVER_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}   # for /health/platform
+    volumes:
+      - wav_dataset:/app/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - agent-orchestrator
+    restart: unless-stopped
+    networks:
+      - docker-network
+
   # Service 3 - audio classifier (audio_engine/, built from Yassmin's Dockerfile;
   # it ships its own HEALTHCHECK on /health)
   audio-engine:
     build: ./audio_engine
     container_name: audio-engine
     ports:
-      - "8000:8000"       # testing from the PC; remove in the final integration
+      - "8003:8000"       # testing from the PC only (port 8000 is the gateway)
     restart: unless-stopped
     networks:
       - docker-network
@@ -139,5 +160,6 @@ networks:
     driver: bridge
 
 volumes:
+  wav_dataset:
   qdrant_data:
   ollama_data:

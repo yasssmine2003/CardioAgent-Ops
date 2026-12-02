@@ -3,39 +3,209 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Gateway - Sélection Audio</title>
+    <title>CardioAgent-Ops - Analyse PCG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 400px; }
-        input[type="file"] { margin-bottom: 15px; }
-        .output { font-weight: bold; color: #2c3e50; margin-top: 10px; }
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 560px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 32px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3); }
+        .header { text-align: center; margin-bottom: 24px; }
+        .badge { display: inline-block; background-color: rgba(59, 130, 246, 0.1); color: var(--primary); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 12px; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+        .header p { font-size: 14px; color: var(--text-muted); }
+
+        .drop-zone { border: 2px dashed var(--border-color); border-radius: 12px; padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background-color: rgba(15, 23, 42, 0.4); position: relative; }
+        .drop-zone:hover { border-color: var(--primary); background-color: rgba(59, 130, 246, 0.05); }
+        .drop-zone input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .file-name { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--success); word-break: break-all; }
+
+        label { display: block; font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin: 18px 0 6px; }
+        textarea { width: 100%; min-height: 64px; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.6); color: var(--text-main); font-size: 14px; }
+        button { width: 100%; margin-top: 18px; padding: 12px; border: none; border-radius: 10px; background: var(--primary); color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .panel { margin-top: 20px; padding: 16px; border-radius: 10px; background-color: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-color); display: none; }
+        .panel.active { display: block; animation: fadeIn 0.3s; }
+        .panel h2 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 10px; font-weight: 600; }
+        .step { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; color: var(--text-muted); }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border-color); flex-shrink: 0; }
+        .step.running { color: var(--text-main); } .step.running .dot { background: var(--warning); animation: pulse 1s infinite; }
+        .step.done { color: var(--text-main); } .step.done .dot { background: var(--success); }
+        .step .info { margin-left: auto; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+        .verdict { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+        .verdict.normal { color: var(--success); } .verdict.pathological { color: var(--error); } .verdict.unavailable { color: var(--warning); }
+        .meta { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+        .answer { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+        .sources { margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+        .sources li { margin-left: 18px; }
+        .platform { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-bottom: 20px; font-size: 12px; color: var(--text-muted); }
+        .platform span { display: inline-flex; align-items: center; gap: 6px; }
+        .platform .dot.up { background: var(--success); } .platform .dot.down { background: var(--error); }
+        .error-text { color: var(--error); font-size: 14px; font-weight: 600; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 50% { opacity: 0.3; } }
     </style>
 </head>
 <body>
-    <div class="card">
-        <h2>API Gateway (FastAPI)</h2>
-        <label for="audioFile">Sélectionnez un fichier .wav :</label><br><br>
-        <input type="file" id="audioFile" accept=".wav">
-        <div class="output" id="fileNameDisplay"></div>
+
+    <div class="container">
+        <div class="header">
+            <span class="badge">API Gateway</span>
+            <h1>Analyse d'un enregistrement cardiaque</h1>
+            <p>Envoyez un fichier .wav : le moteur audio, la base ESC et le LLM l'analysent</p>
+        </div>
+
+        <div class="platform" id="platform" title="État des services (GET /health/platform)">
+            <span><span class="dot" id="dep-audio-engine"></span>Audio (S3)</span>
+            <span><span class="dot" id="dep-vector-db"></span>Base ESC (S2)</span>
+            <span><span class="dot" id="dep-llm-server"></span>LLM (S1)</span>
+            <span><span class="dot" id="dep-agent-orchestrator"></span>Agents (S4)</span>
+        </div>
+
+        <div class="drop-zone">
+            <p><span style="color:var(--primary); font-weight:600;">Cliquez pour choisir</span> un fichier .wav</p>
+            <input type="file" id="audioFile" accept=".wav">
+            <div class="file-name" id="fileNameDisplay"></div>
+        </div>
+
+        <label for="question">Question (facultative)</label>
+        <textarea id="question" maxlength="500" placeholder="Is my heart recording normal?"></textarea>
+
+        <button id="analyzeBtn" disabled>Analyser</button>
+
+        <div class="panel" id="progressPanel">
+            <h2>Progression des agents</h2>
+            <div class="step" id="step-audio_agent"><span class="dot"></span>Analyse audio (Service 3)<span class="info"></span></div>
+            <div class="step" id="step-knowledge_rag_agent"><span class="dot"></span>Recherche dans les recommandations ESC (Service 2)<span class="info"></span></div>
+            <div class="step" id="step-reasoning_llm_agent"><span class="dot"></span>Explication par le LLM (Service 1)<span class="info"></span></div>
+        </div>
+
+        <div class="panel" id="resultPanel"></div>
     </div>
 
     <script>
         const fileInput = document.getElementById('audioFile');
-        const display = document.getElementById('fileNameDisplay');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const questionInput = document.getElementById('question');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const progressPanel = document.getElementById('progressPanel');
+        const resultPanel = document.getElementById('resultPanel');
+        const LABELS = { normal: 'Normal', pathological: 'Pathologique', unavailable: 'Analyse audio indisponible' };
 
-        fileInput.addEventListener('change', (event) => {
-            const file = event.target.files[0];
-            if (file) {
-                if (file.name.endsWith('.wav')) {
-                    display.textContent = `Fichier sélectionné : ${file.name}`;
-                    display.style.color = '#27ae60';
-                } else {
-                    display.textContent = "Erreur : Veuillez sélectionner un fichier au format .wav.";
-                    display.style.color = '#e74c3c';
-                    fileInput.value = '';
+        // État des services au chargement de la page (vert = répond, rouge = ne répond pas)
+        fetch('/health/platform').then(r => r.json()).then(h => {
+            Object.entries(h.dependencies).forEach(([name, dep]) => {
+                const dot = document.getElementById('dep-' + name);
+                if (dot) { dot.className = 'dot ' + dep.status; dot.title = dep.detail || (dep.latency_ms + ' ms'); }
+            });
+        }).catch(() => {});
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            const ok = file && file.name.toLowerCase().endsWith('.wav');
+            fileNameDisplay.textContent = file ? (ok ? file.name : 'Veuillez choisir un fichier .wav') : '';
+            fileNameDisplay.style.color = ok ? 'var(--success)' : 'var(--error)';
+            analyzeBtn.disabled = !ok;
+            if (!ok) fileInput.value = '';
+        });
+
+        function setStep(agent, status, info) {
+            const el = document.getElementById('step-' + agent);
+            if (!el) return;
+            el.className = 'step ' + status;
+            if (info !== undefined) el.querySelector('.info').textContent = info;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showResult(r) {
+            const sources = r.sources.length
+                ? '<div class="sources">Sources :<ul>' + r.sources.map(s => '<li>' + escapeHtml(s) + '</li>').join('') + '</ul></div>' : '';
+            const proba = r.prediction === 'unavailable' ? '' : ' (probabilité pathologique : ' + r.probability.toFixed(2) + ')';
+            resultPanel.innerHTML =
+                '<h2>Résultat</h2>' +
+                '<div class="verdict ' + r.prediction + '">' + LABELS[r.prediction] + proba + '</div>' +
+                '<div class="meta">Analyse ' + escapeHtml(r.analysis_id) + ' · ' + r.duration_s.toFixed(1) + ' s' +
+                (r.audio_error ? ' · ' + escapeHtml(r.audio_error) : '') + '</div>' +
+                '<div class="answer">' + escapeHtml(r.answer) + '</div>' + sources;
+            resultPanel.classList.add('active');
+        }
+
+        function showError(message) {
+            resultPanel.innerHTML = '<h2>Erreur</h2><div class="error-text">' + escapeHtml(message) + '</div>';
+            resultPanel.classList.add('active');
+        }
+
+        function handleEvent(name, data) {
+            if (name === 'stage') {
+                const info = data.agent === 'audio_agent' && data.prediction ? LABELS[data.prediction] || data.prediction
+                           : data.agent === 'knowledge_rag_agent' && data.sources ? data.sources.length + ' passage(s)' : undefined;
+                setStep(data.agent, data.status, info);
+            } else if (name === 'final') {
+                showResult(data);
+            } else if (name === 'error') {
+                showError('Erreur ' + data.status_code + ' : ' + data.detail);
+            }
+        }
+
+        analyzeBtn.addEventListener('click', async () => {
+            analyzeBtn.disabled = true;
+            resultPanel.classList.remove('active');
+            ['audio_agent', 'knowledge_rag_agent', 'reasoning_llm_agent'].forEach(a => setStep(a, '', ''));
+            progressPanel.classList.add('active');
+
+            const form = new FormData();
+            form.append('file', fileInput.files[0]);
+            if (questionInput.value.trim()) form.append('question', questionInput.value.trim());
+
+            try {
+                const response = await fetch('/analyze_pcg/stream', { method: 'POST', body: form });
+                if (!response.ok) {            // erreur d'entrée : réponse HTTP normale
+                    const body = await response.json().catch(() => ({}));
+                    throw new Error('Erreur ' + response.status + ' : ' + (body.detail || response.statusText));
                 }
-            } else {
-                display.textContent = '';
+                // Lecture du flux SSE : un événement = lignes « event: » + « data: », puis une ligne vide
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    let end;
+                    while ((end = buffer.indexOf('\n\n')) !== -1) {
+                        const block = buffer.slice(0, end);
+                        buffer = buffer.slice(end + 2);
+                        let name = 'message', data = '';
+                        block.split('\n').forEach(line => {
+                            if (line.startsWith('event:')) name = line.slice(6).trim();
+                            else if (line.startsWith('data:')) data += line.slice(5).trim();
+                        });
+                        if (data) handleEvent(name, JSON.parse(data));
+                    }
+                }
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                analyzeBtn.disabled = false;
             }
         });
     </script>
